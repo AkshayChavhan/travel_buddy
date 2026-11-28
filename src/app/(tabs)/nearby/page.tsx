@@ -6,7 +6,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { Bookmark, LocateFixed, Search } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { NearbyRow } from "@/components/place/nearby-row";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Toggle } from "@/components/ui/toggle";
@@ -65,7 +65,7 @@ export default function NearbyPage() {
 
       {packs && packs.length === 0 ? (
         <Empty title="Nothing downloaded yet" body="Nearby works from the packs on this phone. Download a region or a trip first.">
-          <Button render={<Link href="/download" />} size="lg">Download a pack</Button>
+          <Link href="/download" className={buttonVariants({ size: "lg" })}>Download a pack</Link>
         </Empty>
       ) : loc.pos === null ? (
         loc.status === "locating" ? null : (

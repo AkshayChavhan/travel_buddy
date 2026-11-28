@@ -42,7 +42,7 @@ Two loops run in this project: how **work** moves (the task loop) and how **data
 
 ## 2. Runtime data flow (how data moves through the app)
 
-Engine (04), voice and guide screen (05), server pack builder (06) and phone-side download with offline photos (07) are built. Remaining: Nearby and place detail (08), map (09), accounts and billing (10), LLM polish (11), launch (12). Flow from [../PLAN.md](../PLAN.md), with what exists marked ✔:
+Engine (04), voice and guide screen (05), server pack builder (06), phone-side download with offline photos (07) and the on-foot screens, Nearby and place detail (08), are built. Remaining: map (09), accounts and billing (10), LLM polish (11), launch (12). Flow from [../PLAN.md](../PLAN.md), with what exists marked ✔:
 
 ```
 Online, before the trip
@@ -60,6 +60,14 @@ Offline, during the trip
           ──▶ ✔ candidates: distance, bearing, relative angle, corridor, score threshold
           ──▶ ✔ announcer policy (once per trip, cooldown, cluster vs single, pause, Nearby on stop)
           ──▶ ✔ store (card, badge, sheets) + ✔ Speaker queue (Web Speech) + ✔ trips / announcedLog rows
+          ──▶ ✔ Details links from card and sheets ──▶ /place/[id] (guide keeps running)
+
+Offline, on foot (no session)
+  ✔ watchPosition (or a pack's top place when refused) ──▶ ✔ placesAround: geohash square → IndexedDB → exact radius
+          ──▶ ✔ Nearby tab: radius, category chips, search, Saved chip ──▶ rows with distance + compass point
+          ──▶ ✔ Play guide (Narrator: one place at a time over the same Speaker)
+          ──▶ ✔ /place/[id]: photos (worker cache), famous for, story, facts, nearby, sources; Save / Visited → marks table
+          ──▶ ✔ Home: Saved places card (live query)
 ```
 
 Update this section as each topic lands so it describes the real system, not the plan.

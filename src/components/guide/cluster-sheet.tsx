@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Info } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import type { Cluster } from "@/lib/engine/cluster";
 import type { Candidate } from "@/lib/engine/candidates";
 import { directionPhrase, distancePhrase } from "@/lib/engine/phrase";
@@ -29,9 +29,9 @@ export function ClusterSheet({ cluster, units, onChoose, onDismiss }: { cluster:
                 </span>
               </Button>
               {/* The guide keeps running while the detail page is open; Back returns here. */}
-              <Button render={<Link href={`/place/${encodeURIComponent(c.place.id)}`} />} size="icon-xl" variant="outline" className="h-auto" aria-label={`Details for ${c.place.name}`}>
+              <Link href={`/place/${encodeURIComponent(c.place.id)}`} className={buttonVariants({ size: "icon-xl", variant: "outline", className: "h-auto" })} aria-label={`Details for ${c.place.name}`}>
                 <Info aria-hidden />
-              </Button>
+              </Link>
             </div>
           ))}
         </div>

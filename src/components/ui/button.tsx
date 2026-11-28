@@ -47,18 +47,12 @@ function Button({
   className,
   variant = "default",
   size = "default",
-  render,
-  nativeButton,
   ...props
 }: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
   return (
     <ButtonPrimitive
       data-slot="button"
       className={cn(buttonVariants({ variant, size, className }))}
-      render={render}
-      // A Button rendered as a Link (`render={<Link />}`) is an <a>, and Base
-      // UI warns unless told it is not a native <button>. Explicit values win.
-      nativeButton={nativeButton ?? render === undefined}
       {...props}
     />
   )

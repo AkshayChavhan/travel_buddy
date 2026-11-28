@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSettings } from "@/lib/db/hooks";
 import type { Place } from "@/lib/domain/place";
@@ -170,7 +170,7 @@ function NotOnPhone({ id }: { id: string }) {
         This place is not in any downloaded pack. It may have been removed with a pack, or the link is from another device.
       </p>
       <p className="text-xs text-muted-foreground">Place id: {id}</p>
-      <Button render={<Link href="/download" />} size="lg" className="w-fit">Download a pack</Button>
+      <Link href="/download" className={buttonVariants({ size: "lg", className: "w-fit" })}>Download a pack</Link>
     </main>
   );
 }
