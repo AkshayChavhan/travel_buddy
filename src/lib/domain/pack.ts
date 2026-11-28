@@ -29,4 +29,8 @@ export type Pack = PackManifest & {
   chunksDone: number;
   downloadedAt?: string;
   error?: string;
+  // Map tiles (topic 09), filled in by the phone after the places arrive.
+  tilesTotal?: number;
+  tilesDone?: number;
+  tilesBytes?: number;
 };
