@@ -12,45 +12,53 @@ Status values: `Todo`, `In progress`, `Done`. Every topic is split into small su
 | 1.4 | Move to the user's own repo, author commits as the user only, strip AI trailers | Done | [04_own_repo_and_author_identity.md](../learning/01_claude_code_rules/04_own_repo_and_author_identity.md) |
 | 1.5 | Merge PRs locally so merge commits carry the user's email | Done | [05_merge_locally.md](../learning/01_claude_code_rules/05_merge_locally.md) |
 
-## 02_app_scaffold (PLAN Phase 0)
+## 02_plan_refinement
+
+Plan changes requested after review, before code starts.
 
 | # | Sub-task | Status | Learning doc |
 |---|----------|--------|--------------|
-| 2.1 | Create Next.js 15 app with TypeScript, ESLint, Tailwind; add .gitignore and README | Todo | |
-| 2.2 | Add shadcn/ui and base layout with large touch targets | Todo | |
-| 2.3 | Add PWA manifest, icons, Serwist service worker with app-shell precache | Todo | |
-| 2.4 | Add Dexie database schema (places, packs, trips, announcedLog, settings) | Todo | |
-| 2.5 | Add Zustand store skeleton and Vitest setup with one passing test | Todo | |
-| 2.6 | Verify install on Android and iOS, Lighthouse PWA audit, record results | Todo | |
+| 2.1 | Add language, speech speed, repeat, pause and stop controls to the plan | Done | [01_voice_controls_and_settings.md](../learning/02_plan_refinement/01_voice_controls_and_settings.md) |
 
-## 03_guide_engine (PLAN Phase 1)
+## 03_app_scaffold (PLAN Phase 0)
+
+| # | Sub-task | Status | Learning doc |
+|---|----------|--------|--------------|
+| 3.1 | Create Next.js 15 app with TypeScript, ESLint, Tailwind; add .gitignore and README | Todo | |
+| 3.2 | Add shadcn/ui and base layout with large touch targets | Todo | |
+| 3.3 | Add PWA manifest, icons, Serwist service worker with app-shell precache | Todo | |
+| 3.4 | Add Dexie database schema (places, packs, trips, announcedLog, settings) | Todo | |
+| 3.5 | Add Zustand store skeleton and Vitest setup with one passing test | Todo | |
+| 3.6 | Verify install on Android and iOS, Lighthouse PWA audit, record results | Todo | |
+
+## 04_guide_engine (PLAN Phase 1)
 
 Headline: mode detection, geo math, candidate lookup, clustering, announcer policy, phrasing, GPX replay simulator, unit tests. Split when started.
 
-## 04_voice_live_screen (PLAN Phase 2)
+## 05_voice_live_screen (PLAN Phase 2)
 
-Headline: Web Speech TTS, driving-mode screen, wake lock, session start/stop, once-per-trip log. Split when started.
+Headline: Web Speech TTS, driving-mode screen, wake lock, session state machine with Pause/Resume, Stop, Repeat, Tell me more, Mute, speed stepper, language switch, once-per-trip log. Split when started.
 
-## 05_pack_builder (PLAN Phase 3)
+## 06_pack_builder (PLAN Phase 3)
 
 Headline: Overpass, Wikidata, Wikipedia fetchers, scoring, template "famous for", region and corridor routes, server cache. Split when started.
 
-## 06_download_offline (PLAN Phase 4)
+## 07_download_offline (PLAN Phase 4)
 
 Headline: download screen, chunked resume, IndexedDB import, image cache, storage meter, airplane-mode test. Split when started.
 
-## 07_nearby_cluster_detail (PLAN Phase 5)
+## 08_nearby_cluster_detail (PLAN Phase 5)
 
 Headline: stopped-mode list, cluster picker, place detail with narration. Split when started.
 
-## 08_map (PLAN Phase 6)
+## 09_map (PLAN Phase 6)
 
 Headline: MapLibre + PMTiles per pack, markers, trip trace. Split when started.
 
-## 09_llm_polish_languages (PLAN Phase 7)
+## 10_llm_polish_languages (PLAN Phase 7)
 
 Headline: batch summarisation with structured outputs, Hindi and one regional language, voice selection. Split when started.
 
-## 10_polish_launch (PLAN Phase 8)
+## 11_polish_launch (PLAN Phase 8)
 
 Headline: trips history, settings, attribution, Playwright offline suite, deploy. Split when started.
