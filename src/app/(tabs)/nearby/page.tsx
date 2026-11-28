@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
-import { Bookmark, LocateFixed, Search } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Bookmark, LocateFixed, Map as MapIcon, Search } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { NearbyRow } from "@/components/place/nearby-row";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -14,6 +15,7 @@ import { db } from "@/lib/db";
 import { useSettings } from "@/lib/db/hooks";
 import { CATEGORIES, type Category } from "@/lib/domain/place";
 import { CATEGORY_LABELS, groupByCategory } from "@/lib/place/nearby";
+import { useMapStore, zoomForRadius } from "@/lib/map/map-store";
 import { useNearbyPrefs, type ManualAnchor } from "@/lib/place/nearby-store";
 import { useLocation } from "@/lib/place/use-location";
 import { useMarkedIds } from "@/lib/place/use-marks";
@@ -23,6 +25,8 @@ const RADII = [1_000, 2_000, 5_000, 10_000] as const;
 
 export default function NearbyPage() {
   const { radiusM, query, category, savedOnly, manual, set } = useNearbyPrefs();
+  const router = useRouter();
+  const setFocus = useMapStore((s) => s.setFocus);
   const savedIds = useMarkedIds("savedAt");
   const loc = useLocation(manual);
   const { settings } = useSettings();
@@ -105,9 +109,22 @@ export default function NearbyPage() {
                 ))}
               </div>
             ) : null}
-            {loc.status === "manual" ? (
-              <Button variant="ghost" size="sm" className="w-fit" onClick={() => setManual(null)}><LocateFixed aria-hidden /> Use my location instead</Button>
-            ) : null}
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  if (!loc.pos) return;
+                  setFocus({ center: [loc.pos.lng, loc.pos.lat], zoom: zoomForRadius(radiusM), radiusM });
+                  router.push("/map");
+                }}
+              >
+                <MapIcon aria-hidden /> Show on map
+              </Button>
+              {loc.status === "manual" ? (
+                <Button variant="ghost" size="sm" onClick={() => setManual(null)}><LocateFixed aria-hidden /> Use my location instead</Button>
+              ) : null}
+            </div>
           </div>
 
           {all && all.length === 0 ? (

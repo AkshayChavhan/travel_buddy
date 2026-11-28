@@ -1,29 +1,39 @@
-// Reproduces the offline router bounce (docs/TASKS.md, topic 12).
+// Reproduces the offline navigation bounce (docs/TASKS.md, topic 12).
 // Usage: npm run build && npm run start, then `node scripts/offline-probe.mjs`.
-// Prints every document load, navigation and console error while: load Home
-// online, go offline, reload Home, open an unknown URL, watch for 8 s.
+// Downloads the recorded pack, goes offline, then moves around by tapping the
+// app's own links and by address-bar loads, printing every document request
+// and where the page actually ended up. A "[req] X" followed by a "[req] <the
+// previous page>" is the bounce.
 import { chromium, devices } from "@playwright/test";
 const browser = await chromium.launch();
 const context = await browser.newContext({ ...devices["Pixel 7"] });
 const page = await context.newPage();
 const log = [];
-page.on("console", (m) => log.push(`[console ${m.type()}] ${m.text().slice(0, 200)}`));
-page.on("framenavigated", (f) => { if (f === page.mainFrame()) log.push(`[nav] ${f.url()}`); });
-page.on("response", (r) => { if (r.request().resourceType() === "document") log.push(`[doc] ${r.url()} ${r.status()} from-sw=${r.fromServiceWorker()}`); });
-await page.goto("http://localhost:3000/");
+const short = (u) => u.replace("http://localhost:3000", "");
+page.on("request", (r) => { if (r.resourceType() === "document") log.push(`[req] ${short(r.url())}`); });
+const where = async (tag) => log.push(`    ${tag}: url=${short(page.url())} h1=${await page.locator("h1").first().textContent({ timeout: 3000 }).catch(() => "?")}`);
+await page.goto("http://localhost:3000/download");
 await page.evaluate(() => navigator.serviceWorker.ready);
-for (let i = 0; i < 40; i++) {
-  const n = await page.evaluate(async () => { let n = 0; for (const k of await caches.keys()) n += (await (await caches.open(k)).keys()).length; return n; });
-  if (n > 20) break; await page.waitForTimeout(500);
-}
+await page.getByRole("tab", { name: "Popular" }).click();
+await page.locator("[data-slot=card]").filter({ hasText: "Route 67 km" }).getByRole("button", { name: "Download", exact: true }).click();
+await page.locator("section").filter({ hasText: "Route 67 km" }).getByText(/map \d+ tiles/).waitFor({ timeout: 120_000 });
 await context.setOffline(true);
-await page.reload();
-await page.getByRole("heading", { name: "Travel Buddy" }).waitFor();
-log.push("--- offline, reloaded home, goto unknown");
-await page.goto("http://localhost:3000/no-such-page-offline", { waitUntil: "domcontentloaded" }).catch((e) => log.push(`[goto error] ${e.message.slice(0, 120)}`));
-for (let t = 0; t < 8; t++) {
-  await page.waitForTimeout(1000);
-  log.push(`[t+${t + 1}s] url=${page.url()} h1=${await page.locator("h1").first().textContent().catch(() => "?")}`);
+for (let round = 1; round <= 2; round++) {
+  log.push(`--- round ${round}`);
+  await page.reload({ waitUntil: "domcontentloaded" }).catch(() => {});
+  await page.waitForTimeout(2000);
+  await where("after reload");
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Home", exact: true }).click({ timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(2000);
+  await where("after tap Home");
+  await page.getByRole("link", { name: "Start guide" }).click({ timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(2500);
+  await where("after tap Start guide");
+  await page.goto("http://localhost:3000/nearby", { waitUntil: "domcontentloaded" }).catch(() => {});
+  await page.waitForTimeout(2500);
+  await where("after address-bar /nearby");
+  await page.goto("http://localhost:3000/download", { waitUntil: "domcontentloaded" }).catch(() => {});
+  await page.waitForTimeout(1500);
 }
 console.log(log.join("\n"));
 await browser.close();

@@ -4,6 +4,9 @@ import { db } from "@/lib/db";
 import type { PackManifest } from "@/lib/domain/pack";
 import { downloadPack, fetchManifest, removePack, DownloadError } from "./pack-client";
 import { imagesToWarm, warmImages } from "./images";
+import { warmMapAssets } from "@/lib/map/assets";
+import { downloadPackTiles } from "@/lib/map/tile-download";
+import { removePackTiles } from "@/lib/map/tile-store";
 
 // Page-wide download manager: one AbortController per running download so
 // the UI can pause, and a "build then download" flow for new packs. Progress
@@ -37,6 +40,11 @@ export async function start(manifest: PackManifest): Promise<void> {
   running.set(manifest.id, ac);
   try {
     await downloadPack(db, manifest, { signal: ac.signal });
+    // Map tiles next (topic 09): the pack is already usable for the guide,
+    // the map fills in as they arrive. Pause aborts this too; Resume skips
+    // what is stored.
+    await downloadPackTiles(db, manifest, { signal: ac.signal });
+    void warmMapAssets(fetch, ac.signal);
     // Photos of the important places, so the detail screen works offline too.
     const places = await db.places.where("packIds").equals(manifest.id).toArray();
     void warmImages(imagesToWarm(places), { signal: ac.signal });
@@ -58,6 +66,7 @@ export async function resume(packId: string): Promise<void> {
 
 export async function remove(packId: string): Promise<void> {
   pause(packId);
+  await removePackTiles(db, packId);
   await removePack(db, packId);
 }
 

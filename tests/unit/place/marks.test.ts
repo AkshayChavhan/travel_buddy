@@ -70,7 +70,7 @@ describe("database upgrade to version 2", () => {
     expect(v2.tables.map((t) => t.name)).toContain("marks");
     await toggleMark(v2, samplePlaces[0].id, "savedAt");
     expect(await v2.marks.count()).toBe(1);
-    expect(v2.verno).toBe(2);
+    expect(v2.verno).toBeGreaterThanOrEqual(2); // later topics add versions; the point is the upgrade ran
     v2.close();
   });
 });

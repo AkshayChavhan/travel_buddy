@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { gotoOffline } from "./helpers";
 
 // Airplane mode, end to end. The server has the recorded Pune–Khandala pack
 // (seeded by playwright.config's webServer command). No request mocking:
@@ -45,9 +46,9 @@ test.describe("offline after a download", () => {
       test.info().annotations.push({ type: "note", description: "photo cache empty (no internet?); photo check skipped" });
     }
 
-    await page.goto("/");
+    await gotoOffline(page, "/");
     await expect(page.getByText(`${manifest.placeCount} places`)).toBeVisible();
-    await page.goto("/guide");
+    await gotoOffline(page, "/guide");
     await page.getByRole("button", { name: /Try a demo drive/ }).click();
     await expect(page.getByText("Driving")).toBeVisible({ timeout: 20_000 });
     await context.setOffline(false);

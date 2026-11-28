@@ -29,6 +29,15 @@ export type Mark = {
   updatedAt: string;
 };
 
+// One vector tile, shared by every pack whose area covers it (like places).
+export type TileRow = {
+  key: string; // "z/x/y"
+  packIds: string[];
+  data: Uint8Array; // raw .pbf bytes, as the tile server sent them
+  bytes: number;
+  savedAt: string;
+};
+
 export type SettingRow = { key: string; value: unknown };
 export type KvRow = { key: string; value: unknown; updatedAt: string };
 
@@ -42,6 +51,7 @@ export class TravelBuddyDB extends Dexie {
   settings!: EntityTable<SettingRow, "key">;
   kv!: EntityTable<KvRow, "key">; // singletons: entitlement token, last position, etc.
   marks!: EntityTable<Mark, "placeId">;
+  tiles!: EntityTable<TileRow, "key">;
 
   constructor(name = "travel-buddy") {
     super(name);
@@ -61,6 +71,11 @@ export class TravelBuddyDB extends Dexie {
     // Dexie automatically; only the new one is listed.
     this.version(2).stores({
       marks: "placeId, savedAt, visitedAt",
+    });
+    // Topic 09: map tiles stored with packs. Only `key` and the multi-entry
+    // packIds are indexed; the bytes are stored, never queried.
+    this.version(3).stores({
+      tiles: "key, *packIds",
     });
   }
 }
