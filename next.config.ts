@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // A stray package-lock.json one folder up made Next guess the wrong root;
+  // pin the root to this folder.
+  outputFileTracingRoot: import.meta.dirname,
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

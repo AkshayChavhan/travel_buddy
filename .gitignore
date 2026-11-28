@@ -10,7 +10,7 @@ build/
 dist/
 
 # Serwist / service worker build artefacts (generated from app/sw.ts at build time)
-public/sw.js
+public/sw*
 public/sw.js.map
 public/swe-worker-*.js
 
