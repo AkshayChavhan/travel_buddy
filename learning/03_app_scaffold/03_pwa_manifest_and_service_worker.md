@@ -33,4 +33,5 @@ The app becomes installable and loads without network:
 - The built `public/sw.js` must be ignored by ESLint as well as git. Linting it produced 89 findings in generated code.
 - Next's lint rule forbids `<a href="/">` even on the offline page; `<Link>` works there too because the fallback HTML still boots the app.
 - Next.js warned that it "ignored package-lock.json" one folder above the repo and guessed the wrong project root. `outputFileTracingRoot: import.meta.dirname` pins it.
-- `serwist build` reported 34 precached URLs at about 900 kB for the empty shell. That number is the baseline to watch as screens are added; the map library in topic 09 will be the big jump.
+- **Correction from sub-task 3.6:** the worker built here did not actually install in a browser. Two bugs were hiding behind the green build: a duplicate `/~offline` precache entry, and three Next 16 build manifests that are written to disk but never served. Both fixes are in `serwist.config.js` and explained in [06_pwa_verification.md](06_pwa_verification.md).
+- `serwist build` reported 34 precached URLs at about 900 kB for the empty shell (30 after the fix above). That number is the baseline to watch as screens are added; the map library in topic 09 will be the big jump.

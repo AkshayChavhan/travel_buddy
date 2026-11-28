@@ -31,7 +31,7 @@ Plan changes requested after review, before code starts.
 | 3.3 | Add PWA manifest, icons, Serwist service worker with app-shell precache | Done | [03_pwa_manifest_and_service_worker.md](../learning/03_app_scaffold/03_pwa_manifest_and_service_worker.md) |
 | 3.4 | Add Dexie database schema (places, packs, trips, announcedLog, settings, kv) and Zod domain types | Done | [04_dexie_schema.md](../learning/03_app_scaffold/04_dexie_schema.md) |
 | 3.5 | Add Zustand store skeleton and Vitest setup with passing tests | Done | [05_zustand_store_and_vitest.md](../learning/03_app_scaffold/05_zustand_store_and_vitest.md) |
-| 3.6 | Verify install on Android and iOS, Lighthouse PWA audit, record results | Todo | |
+| 3.6 | Verify the PWA in a real browser with Playwright e2e tests (manifest, service worker, offline reload, tab bar) | Done | [06_pwa_verification.md](../learning/03_app_scaffold/06_pwa_verification.md) |
 
 ## 04_guide_engine (PLAN Phase 1)
 

@@ -32,4 +32,5 @@ Open http://localhost:3000.
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript check (run a build first on a fresh clone) |
 | `npm test` | Unit tests with Vitest |
+| `npm run test:e2e` | Playwright end-to-end tests against the production build (`npm run build` first) |
 | `npm run icons` | Regenerate PWA icons from the SVG in `scripts/make-icons.mjs` |

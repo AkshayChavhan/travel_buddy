@@ -6,7 +6,7 @@ export default defineConfig({
     // Node by default: the guide engine is pure functions. Files that need a
     // browser-like window (hooks, components) opt in with `// @vitest-environment jsdom`.
     environment: "node",
-    include: ["tests/**/*.test.ts", "tests/**/*.test.tsx", "src/**/*.test.ts"],
+    include: ["tests/unit/**/*.test.ts", "src/**/*.test.ts"], // e2e specs belong to Playwright
     setupFiles: ["tests/setup/indexeddb.ts"],
     coverage: { reporter: ["text", "html"], include: ["src/lib/**"] },
   },
