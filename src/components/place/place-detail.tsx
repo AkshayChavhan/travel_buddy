@@ -204,11 +204,14 @@ function factRows(p: Place): Array<[string, string]> {
 
 function practicalRows(p: Place): Array<[string, string, string?]> {
   const q = p.practical;
+  // Packs built so far fall back to the Wikipedia article as "website";
+  // that link already sits in Sources, so it is not a website row.
+  const website = q.website && q.website !== p.sources.wikipedia ? q.website : undefined;
   const rows: Array<[string, string | undefined, string?]> = [
     ["Hours", q.hours],
     ["Entry", q.fee],
     ["Best time", q.bestTime],
-    ["Website", q.website ? hostOf(q.website) : undefined, q.website],
+    ["Website", website ? hostOf(website) : undefined, website],
   ];
   return rows.filter((r): r is [string, string, string?] => Boolean(r[1]));
 }
