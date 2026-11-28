@@ -1,0 +1,54 @@
+# Tasks
+
+Status values: `Todo`, `In progress`, `Done`. Every topic is split into small sub-tasks before work starts; each sub-task ends in exactly one commit and has its own learning doc. Topics not yet started list only their headline here and get split when they begin.
+
+## 01_claude_code_rules
+
+| # | Sub-task | Status | Learning doc |
+|---|----------|--------|--------------|
+| 1.1 | Adopt CLAUDE.md rules and create the docs skeleton | Done | [01_adopt_rules.md](../learning/01_claude_code_rules/01_adopt_rules.md) |
+| 1.2 | Make the git loop autonomous, require small commits with explanatory messages | Done | [02_autonomous_git_small_commits.md](../learning/01_claude_code_rules/02_autonomous_git_small_commits.md) |
+| 1.3 | Initialise git, create GitHub remote, first PR and merge | Done | [03_init_git_and_remote.md](../learning/01_claude_code_rules/03_init_git_and_remote.md) |
+
+## 02_app_scaffold (PLAN Phase 0)
+
+| # | Sub-task | Status | Learning doc |
+|---|----------|--------|--------------|
+| 2.1 | Create Next.js 15 app with TypeScript, ESLint, Tailwind; add .gitignore and README | Todo | |
+| 2.2 | Add shadcn/ui and base layout with large touch targets | Todo | |
+| 2.3 | Add PWA manifest, icons, Serwist service worker with app-shell precache | Todo | |
+| 2.4 | Add Dexie database schema (places, packs, trips, announcedLog, settings) | Todo | |
+| 2.5 | Add Zustand store skeleton and Vitest setup with one passing test | Todo | |
+| 2.6 | Verify install on Android and iOS, Lighthouse PWA audit, record results | Todo | |
+
+## 03_guide_engine (PLAN Phase 1)
+
+Headline: mode detection, geo math, candidate lookup, clustering, announcer policy, phrasing, GPX replay simulator, unit tests. Split when started.
+
+## 04_voice_live_screen (PLAN Phase 2)
+
+Headline: Web Speech TTS, driving-mode screen, wake lock, session start/stop, once-per-trip log. Split when started.
+
+## 05_pack_builder (PLAN Phase 3)
+
+Headline: Overpass, Wikidata, Wikipedia fetchers, scoring, template "famous for", region and corridor routes, server cache. Split when started.
+
+## 06_download_offline (PLAN Phase 4)
+
+Headline: download screen, chunked resume, IndexedDB import, image cache, storage meter, airplane-mode test. Split when started.
+
+## 07_nearby_cluster_detail (PLAN Phase 5)
+
+Headline: stopped-mode list, cluster picker, place detail with narration. Split when started.
+
+## 08_map (PLAN Phase 6)
+
+Headline: MapLibre + PMTiles per pack, markers, trip trace. Split when started.
+
+## 09_llm_polish_languages (PLAN Phase 7)
+
+Headline: batch summarisation with structured outputs, Hindi and one regional language, voice selection. Split when started.
+
+## 10_polish_launch (PLAN Phase 8)
+
+Headline: trips history, settings, attribution, Playwright offline suite, deploy. Split when started.

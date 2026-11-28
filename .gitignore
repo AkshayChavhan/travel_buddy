@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js build output
+.next/
+out/
+build/
+dist/
+
+# Serwist / service worker build artefacts (generated from app/sw.ts at build time)
+public/sw.js
+public/sw.js.map
+public/swe-worker-*.js
+
+# Environment and secrets. Commit .env.example instead.
+.env
+.env.*
+!.env.example
+
+# Test and coverage output
+coverage/
+playwright-report/
+test-results/
+
+# Local database files (SQLite in dev, pack cache)
+*.db
+*.sqlite
+data/packs/
+
+# Editor and OS noise
+.DS_Store
+.vscode/
+.idea/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-error.log*
+
+# TypeScript incremental build info
+*.tsbuildinfo
+next-env.d.ts
+
+# Vercel
+.vercel
