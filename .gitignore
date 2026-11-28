@@ -47,3 +47,6 @@ next-env.d.ts
 
 # certificates
 *.pem
+
+# Embedded Postgres (PGlite) files for local development
+.data/

@@ -87,7 +87,7 @@ describe("fetchers", () => {
     expect(items.length).toBeGreaterThan(5);
   });
   it("fetchEntities batches 50 ids per request", async () => {
-    const fetchFn = vi.fn(async (_url: string) => new Response(JSON.stringify(ents), { status: 200 }));
+    const fetchFn = vi.fn(async (url: string) => (url ? new Response(JSON.stringify(ents), { status: 200 }) : new Response("", { status: 400 })));
     const qids = Array.from({ length: 120 }, (_, i) => `Q${i}`);
     await fetchEntities(qids, ["en"], { fetch: fetchFn });
     expect(fetchFn).toHaveBeenCalledTimes(3);
