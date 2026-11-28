@@ -46,7 +46,13 @@ Plan changes requested after review, before code starts.
 
 ## 05_voice_live_screen (PLAN Phase 2)
 
-Headline: Web Speech TTS, driving-mode screen, wake lock, session state machine with Pause/Resume, Stop, Repeat, Tell me more, Mute, speed stepper, language switch, once-per-trip log. Split when started.
+| # | Sub-task | Status | Learning doc |
+|---|----------|--------|--------------|
+| 5.1 | Text-to-speech wrapper: voices, rate, pause/resume with iOS fallback, cancel; tested with a fake engine | Done | [01_tts_wrapper.md](../learning/05_voice_live_screen/01_tts_wrapper.md) |
+| 5.2 | Settings persistence hook and the Settings screen (language, voice, speed, verbosity, pause behaviour, categories, units, lookahead) | Todo | |
+| 5.3 | Guide session controller: geolocation, wake lock, IndexedDB place source, engine → store → voice, trips and announced log | Todo | |
+| 5.4 | Guide screen: dark fullscreen, mode and speed, announcement card, control bar, cluster picker | Todo | |
+| 5.5 | Demo drive from the sample pack and a Playwright test of the guide screen | Todo | |
 
 ## 06_pack_builder (PLAN Phase 3)
 
