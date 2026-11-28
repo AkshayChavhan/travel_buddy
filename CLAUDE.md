@@ -27,7 +27,7 @@ docs/TASKS.md, ARCHITECTURE.md and PROJECT_FLOW.md so the rules have
 somewhere to point. No application code yet; that starts in topic 02.
 ```
 
-4. End every commit message with `Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>`.
+4. Commits are authored and committed by the user only: `Akshay Chavhan <akshaychavhan676@gmail.com>`, pinned in the repo's local git config. No `Co-Authored-By` trailer and no AI attribution of any kind in commit messages or PR descriptions.
 
 ## Branch rules
 
@@ -35,4 +35,4 @@ somewhere to point. No application code yet; that starts in topic 02.
 2. Do all of that topic's work and commits on that branch (per the commit message format above). Push after every commit so the remote always has the latest.
 3. Open the PR early. Create the PR against `main` with `gh pr create` after the first commit of the topic, with a description that lists the sub-tasks and links the learning docs. Keep the description updated as sub-tasks land.
 4. Merge when the topic is done. When every sub-task of the topic is `Done` and its docs are rechecked, merge the PR with `gh pr merge --merge --delete-branch`. Never squash: the individual small commits must survive in `main` history for learning. Then `git checkout main && git pull`.
-5. PR descriptions end with `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
+5. Remote is `https://github.com/AkshayChavhan/travel_buddy.git` (`origin`). No collaborators are added to it; pushes use the user's own GitHub login.
