@@ -37,8 +37,8 @@ Plan changes requested after review, before code starts.
 
 | # | Sub-task | Status | Learning doc |
 |---|----------|--------|--------------|
-| 4.1 | Geo math: distance, bearing, relative angle, geohash cover of the lookahead area | In progress | [01_geo_math.md](../learning/04_guide_engine/01_geo_math.md) |
-| 4.2 | Position smoothing and travel-mode detection with hysteresis | Todo | |
+| 4.1 | Geo math: distance, bearing, relative angle, geohash cover of the lookahead area | Done | [01_geo_math.md](../learning/04_guide_engine/01_geo_math.md) |
+| 4.2 | Position smoothing and travel-mode detection with hysteresis | Done | [02_mode_detection_and_tracker.md](../learning/04_guide_engine/02_mode_detection_and_tracker.md) |
 | 4.3 | Candidate lookup and direction/distance phrasing | Todo | |
 | 4.4 | Clustering of nearby places | Todo | |
 | 4.5 | Announcer policy: thresholds, once per trip, cooldown, priority queue | Todo | |
