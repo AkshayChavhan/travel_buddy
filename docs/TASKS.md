@@ -77,7 +77,15 @@ Plan changes requested after review, before code starts.
 
 ## 08_nearby_cluster_detail (PLAN Phase 5)
 
-Headline: stopped-mode list, cluster picker, place detail with narration. Split when started.
+Branch `08_nearby_cluster_detail`. Goal: the tap-to-hear flow. Stop anywhere, see what is around, tap a place, read and hear its story.
+
+| # | Sub-task | Status | Learning doc |
+|---|----------|--------|--------------|
+| 8.1 | Place library: places around a point (geohash square), category grouping, compass direction, narration text per situation, and a Narrator (play/pause/stop one place at a time over the shared Speaker) with unit tests | Done | [01_place_library.md](../learning/08_nearby_cluster_detail/01_place_library.md) |
+| 8.2 | Place detail screen: hero photo, famous for, facts grid, practical info, full narration with Play, nearby places, source attribution (Wikipedia CC BY-SA, Wikidata CC0, OSM ODbL), not-on-this-phone state | Todo | [02_place_detail.md](../learning/08_nearby_cluster_detail/02_place_detail.md) |
+| 8.3 | Nearby screen: live location (permission states), radius picker, category chips, name search, grouped list with distance and direction, Play guide per row, browse-a-pack fallback when location is unavailable | Todo | [03_nearby_screen.md](../learning/08_nearby_cluster_detail/03_nearby_screen.md) |
+| 8.4 | Saved and visited marks (Dexie v2 `marks` table), toggles on detail, Saved filter on Nearby, Saved card on Home; Details links from the guide's cluster sheet, Nearby sheet and announcement card | Todo | [04_marks_and_guide_links.md](../learning/08_nearby_cluster_detail/04_marks_and_guide_links.md) |
+| 8.5 | End-to-end test with a mocked GPS position over the real pack: Nearby list, filter, detail, narration button, save; recheck docs and architecture | Todo | [05_nearby_e2e.md](../learning/08_nearby_cluster_detail/05_nearby_e2e.md) |
 
 ## 09_map (PLAN Phase 6)
 
