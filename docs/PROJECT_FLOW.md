@@ -42,13 +42,16 @@ Two loops run in this project: how **work** moves (the task loop) and how **data
 
 ## 2. Runtime data flow (how data moves through the app)
 
-Engine (topic 04), voice, session and guide screen (topic 05) built; real packs and downloads arrive in topics 06–07. Flow from [../PLAN.md](../PLAN.md), with what exists marked ✔:
+Engine (topic 04), voice, session and guide screen (topic 05) and the server pack builder (topic 06) are built; the phone-side download arrives in topic 07. Flow from [../PLAN.md](../PLAN.md), with what exists marked ✔:
 
 ```
 Online, before the trip
-  user picks region / route ──▶ server builds pack (OSM + Wikidata + Wikipedia)
-                            ──▶ phone downloads manifest + place chunks + tiles
-                            ──▶ IndexedDB + Cache Storage
+  user picks region / route ──▶ ✔ POST /api/packs/{region|corridor}
+     ✔ requestKey → reuse if < 30 days  else  ✔ (corridor) OSRM route → 15 km buffer
+     ✔ tile → Overpass + Wikidata box (+ class resolution) → entities + labels → Wikipedia (2 at a time, 429 retries)
+     ✔ merge → category, score, template narration (en/hi/mr) → chunks of 500 → packs + pack_chunks (Postgres)
+                            ──▶ phone downloads ✔ GET manifest + ✔ GET chunks (topic 07 does the download)
+                            ──▶ IndexedDB + Cache Storage (topic 07)
 
 Offline, during the trip
   ✔ GeoSource (watchPosition | replay | manual) ──▶ ✔ GuideSession.onFix

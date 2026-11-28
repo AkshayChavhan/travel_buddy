@@ -56,7 +56,14 @@ Plan changes requested after review, before code starts.
 
 ## 06_pack_builder (PLAN Phase 3)
 
-Headline: Overpass, Wikidata, Wikipedia fetchers, scoring, template "famous for", region and corridor routes, server cache. Split when started.
+| # | Sub-task | Status | Learning doc |
+|---|----------|--------|--------------|
+| 6.1 | Overpass fetcher: query for a bbox, parse elements into raw places; recorded-fixture tests | Done | [01_overpass_fetcher.md](../learning/06_pack_builder/01_overpass_fetcher.md) |
+| 6.2 | Wikidata fetcher: class-filtered box query, batch entities, claims to facts, labels per language, sitelink count | Done | [02_wikidata_fetcher.md](../learning/06_pack_builder/02_wikidata_fetcher.md) |
+| 6.3 | Wikipedia fetcher: summary extract, thumbnail, monthly pageviews, plain-text body | Done | [03_wikipedia_fetcher.md](../learning/06_pack_builder/03_wikipedia_fetcher.md) |
+| 6.4 | Scoring, category mapping, template "famous for", merge into the Place schema | Done | [04_merge_score_template.md](../learning/06_pack_builder/04_merge_score_template.md) |
+| 6.5 | Pack pipeline, server database (Drizzle + Postgres via PGlite locally, Neon in production), region/corridor/city requests, API routes, CLI | Done | [05_pipeline_db_api.md](../learning/06_pack_builder/05_pipeline_db_api.md) |
+| 6.6 | Build a real Pune–Khandala corridor pack, fix what it exposed (Wikidata timeouts, wrong class ids, Wikipedia 429s, template flaws), keep it as a fixture | Done | [06_real_pack.md](../learning/06_pack_builder/06_real_pack.md) |
 
 ## 07_download_offline (PLAN Phase 4)
 
@@ -75,6 +82,8 @@ Headline: MapLibre + PMTiles per pack, markers, trip trace. Split when started.
 Headline: Auth.js (Google + magic link), users and subscriptions tables, Razorpay test-mode subscription and webhooks, entitlement JWT with offline check and 3-day grace, Account and Locked screens, trial banners. Split when started.
 
 ## 11_llm_polish_languages (PLAN Phase 8)
+
+Follow-up from 6.6: replace per-title Wikipedia REST calls with batched MediaWiki Action API queries (20 titles per request) so a corridor build fits in the 300 s API window.
 
 Headline: batch summarisation with structured outputs, Hindi and one regional language, voice selection. Split when started.
 
