@@ -96,7 +96,7 @@ Branch `09_map`. Goal: a map that renders offline for a downloaded pack, with th
 |---|----------|--------|--------------|
 | 9.1 | Map library: tile maths (tiles covering a bbox per zoom, zoom cap by area), Dexie v3 `tiles` table shared across packs, the `tb://` protocol (store first, network second), style loader that rewrites the hosted style onto the protocol; unit tests | Done | [01_map_library.md](../learning/09_map/01_map_library.md) |
 | 9.2 | Map tab: MapLibre view loaded on demand, pack places as clustered markers, your position, tap a marker for a card with Play and Details, fit to the downloaded packs | Done | [02_map_tab.md](../learning/09_map/02_map_tab.md) |
-| 9.3 | Offline tiles per pack: download the covering tiles after the places (progress, pause/resume, delete with the pack), service worker caches the style, fonts and sprites, warm them | Todo | [03_offline_tiles.md](../learning/09_map/03_offline_tiles.md) |
+| 9.3 | Offline tiles per pack: download the covering tiles after the places (progress, pause/resume, delete with the pack), service worker caches the style, fonts and sprites, warm them | Done | [03_offline_tiles.md](../learning/09_map/03_offline_tiles.md) |
 | 9.4 | Maps on the other screens: mini map on place detail, "Show on map" from Nearby with the radius, map focus store | Todo | [04_maps_elsewhere.md](../learning/09_map/04_maps_elsewhere.md) |
 | 9.5 | Trip trace: Home's Last trip card with distance, places heard and a map of the path with announced places | Todo | [05_trip_trace.md](../learning/09_map/05_trip_trace.md) |
 | 9.6 | End-to-end test: map renders markers for the downloaded pack, tiles stored, map still renders offline; docs recheck | Todo | [06_map_e2e.md](../learning/09_map/06_map_e2e.md) |

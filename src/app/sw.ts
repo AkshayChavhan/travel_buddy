@@ -33,6 +33,16 @@ const serwist = new Serwist({
         plugins: [new CacheableResponsePlugin({ statuses: [0, 200] }), new ExpirationPlugin({ maxEntries: 2_000, maxAgeSeconds: 60 * 24 * 60 * 60, maxAgeFrom: "last-used" })],
       }),
     },
+    // Map style, sprites and glyphs from the tile host (topic 09): shared by
+    // every pack, rarely change, needed offline. Tiles are not cached here;
+    // they live in IndexedDB with their pack.
+    {
+      matcher: ({ url, sameOrigin }) => !sameOrigin && /\/(styles|sprites|fonts)\//.test(url.pathname),
+      handler: new CacheFirst({
+        cacheName: "map-assets",
+        plugins: [new CacheableResponsePlugin({ statuses: [0, 200] }), new ExpirationPlugin({ maxEntries: 200, maxAgeSeconds: 30 * 24 * 60 * 60 })],
+      }),
+    },
     ...defaultCache,
   ],
   fallbacks: {
