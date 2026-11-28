@@ -77,7 +77,15 @@ Plan changes requested after review, before code starts.
 
 ## 08_nearby_cluster_detail (PLAN Phase 5)
 
-Headline: stopped-mode list, cluster picker, place detail with narration. Split when started.
+Branch `08_nearby_cluster_detail`. Goal: the tap-to-hear flow. Stop anywhere, see what is around, tap a place, read and hear its story.
+
+| # | Sub-task | Status | Learning doc |
+|---|----------|--------|--------------|
+| 8.1 | Place library: places around a point (geohash square), category grouping, compass direction, narration text per situation, and a Narrator (play/pause/stop one place at a time over the shared Speaker) with unit tests | Done | [01_place_library.md](../learning/08_nearby_cluster_detail/01_place_library.md) |
+| 8.2 | Place detail screen: hero photo, famous for, facts grid, practical info, full narration with Play, nearby places, source attribution (Wikipedia CC BY-SA, Wikidata CC0, OSM ODbL), not-on-this-phone state | Done | [02_place_detail.md](../learning/08_nearby_cluster_detail/02_place_detail.md) |
+| 8.3 | Nearby screen: live location (permission states), radius picker, category chips, name search, grouped list with distance and direction, Play guide per row, browse-a-pack fallback when location is unavailable | Done | [03_nearby_screen.md](../learning/08_nearby_cluster_detail/03_nearby_screen.md) |
+| 8.4 | Saved and visited marks (Dexie v2 `marks` table), toggles on detail, Saved filter on Nearby, Saved card on Home; Details links from the guide's cluster sheet, Nearby sheet and announcement card | Done | [04_marks_and_guide_links.md](../learning/08_nearby_cluster_detail/04_marks_and_guide_links.md) |
+| 8.5 | End-to-end test with a mocked GPS position over the real pack: Nearby list, filter, detail, narration button, save; recheck docs and architecture | Done | [05_nearby_e2e.md](../learning/08_nearby_cluster_detail/05_nearby_e2e.md) |
 
 ## 09_map (PLAN Phase 6)
 
@@ -91,10 +99,16 @@ Headline: Auth.js (Google + magic link), users and subscriptions tables, Razorpa
 
 Follow-up from 6.6: replace per-title Wikipedia REST calls with batched MediaWiki Action API queries (20 titles per request) so a corridor build fits in the 300 s API window.
 
+Follow-up from 8.2: template teasers can end mid-number ("It is just 10." for Karla Caves, from "10. 9 Kilometers" in the Wikipedia extract); the sentence splitter in `merge.ts` should not stop at a full stop followed by a digit, or the LLM pass should rewrite teasers.
+
+Follow-up from 8.3: `merge.ts` sets `practical.website` to the Wikipedia article URL when OSM has no `website` tag (64 of 69 in the real pack); it should stay empty instead, the article is already in `sources.wikipedia`.
+
 Headline: batch summarisation with structured outputs, Hindi and one regional language, voice selection. Split when started.
 
 ## 12_polish_launch (PLAN Phase 9)
 
 Known issue from 7.5: offline, a never-visited prerendered page (e.g. /trips) sometimes loads and then Next's router rewrites the URL to / and reloads after its link prefetches fail; `experimental.useOffline` is enabled but does not fully prevent it. Investigate (Next 16 router recovery, Serwist RSC caching) before launch.
+
+Note from 8.4: the demo pack (`s:` ids) and a real pack (`wd:` ids) can hold the same place twice, so the cluster picker lists it twice when both are loaded; decide whether to dedupe across packs by name and distance, or just remove the demo pack when a real one covers it.
 
 Headline: trips history, settings, attribution, Playwright offline suite, deploy. Split when started.
