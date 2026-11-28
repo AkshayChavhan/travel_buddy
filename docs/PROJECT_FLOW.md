@@ -19,6 +19,8 @@ Two loops run in this project: how **work** moves (the task loop) and how **data
  │          │                                                               │
  │          ▼                                                               │
  │ do the work, with short "why" comments in code                           │
+ │   needs a key / account / decision? → row in docs/PENDING.md, use a      │
+ │   placeholder, keep going (never stop)                                   │
  │          │                                                               │
  │          ▼                                                               │
  │ recheck the learning doc, fix drift, add "What I learned"                │
@@ -32,7 +34,7 @@ Two loops run in this project: how **work** moves (the task loop) and how **data
  └──────────────────────────────────────────────────────────────────────────┘
           │
           ▼
- all sub-tasks Done → gh pr merge --merge --delete-branch → checkout main, pull
+ all sub-tasks Done → git merge --no-ff locally → push main (branch is kept, never deleted)
           │
           ▼
  user reviews merged PR and learning docs later; corrections folded in at once
