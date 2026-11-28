@@ -1,0 +1,32 @@
+# Travel Buddy
+
+An offline-first travel companion. Download a region or a route while online, then drive or walk: the app watches GPS and tells you, out loud, what famous places are coming up and what they are famous for. Stop, and it lists everything around you to explore.
+
+- Product plan: [PLAN.md](PLAN.md)
+- How work is done here: [CLAUDE.md](CLAUDE.md), [docs/PROJECT_FLOW.md](docs/PROJECT_FLOW.md)
+- What is built so far: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- Task board: [docs/TASKS.md](docs/TASKS.md)
+- Things waiting on the owner: [docs/PENDING.md](docs/PENDING.md)
+- Step-by-step learning notes: [learning/](learning/)
+
+## Stack
+
+Next.js 16 (App Router, Turbopack), TypeScript, Tailwind CSS 4, shadcn/ui, Serwist (service worker), Dexie (IndexedDB), Zustand, Turf.js, MapLibre GL + PMTiles, Web Speech API, Auth.js, Razorpay, Drizzle + Postgres, Vitest + Playwright.
+
+## Run locally
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:3000.
+
+## Scripts
+
+| Script | What it does |
+|--------|--------------|
+| `npm run dev` | Development server with hot reload |
+| `npm run build` | Production build |
+| `npm run start` | Serve the production build |
+| `npm run lint` | ESLint |

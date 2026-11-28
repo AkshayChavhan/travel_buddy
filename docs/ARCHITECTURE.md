@@ -4,7 +4,7 @@ Current state: **no code yet**. This file tracks the system as it actually exist
 
 ## Built
 
-No application code. The repository holds `CLAUDE.md`, `PLAN.md`, `docs/` and `learning/`, and is a git repo with a GitHub remote (see topic 01).
+- **Next.js 16.4 app** (App Router, TypeScript, Tailwind 4, Turbopack) under `src/app/`. One static page. Scripts: `dev`, `build`, `start`, `lint`, `typecheck`. (topic 03)
 
 ## Planned (summary of PLAN.md)
 

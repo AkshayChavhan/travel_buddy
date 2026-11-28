@@ -26,7 +26,7 @@ Plan changes requested after review, before code starts.
 
 | # | Sub-task | Status | Learning doc |
 |---|----------|--------|--------------|
-| 3.1 | Create Next.js 15 app with TypeScript, ESLint, Tailwind; add .gitignore and README | Todo | |
+| 3.1 | Create Next.js app (16.4) with TypeScript, ESLint, Tailwind; README | Done | [01_create_next_app.md](../learning/03_app_scaffold/01_create_next_app.md) |
 | 3.2 | Add shadcn/ui and base layout with large touch targets | Todo | |
 | 3.3 | Add PWA manifest, icons, Serwist service worker with app-shell precache | Todo | |
 | 3.4 | Add Dexie database schema (places, packs, trips, announcedLog, settings) | Todo | |
