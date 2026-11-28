@@ -10,6 +10,7 @@ Status values: `Todo`, `In progress`, `Done`. Every topic is split into small su
 | 1.2 | Make the git loop autonomous, require small commits with explanatory messages | Done | [02_autonomous_git_small_commits.md](../learning/01_claude_code_rules/02_autonomous_git_small_commits.md) |
 | 1.3 | Initialise git, create GitHub remote, first PR and merge | Done | [03_init_git_and_remote.md](../learning/01_claude_code_rules/03_init_git_and_remote.md) |
 | 1.4 | Move to the user's own repo, author commits as the user only, strip AI trailers | Done | [04_own_repo_and_author_identity.md](../learning/01_claude_code_rules/04_own_repo_and_author_identity.md) |
+| 1.5 | Merge PRs locally so merge commits carry the user's email | Done | [05_merge_locally.md](../learning/01_claude_code_rules/05_merge_locally.md) |
 
 ## 02_app_scaffold (PLAN Phase 0)
 
