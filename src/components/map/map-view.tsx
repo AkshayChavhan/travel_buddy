@@ -56,7 +56,9 @@ export function MapView({ places, position = null, radiusM = null, path = null, 
           style: style as unknown as maplibregl.StyleSpecification,
           center: [78, 21], // India, until data or a fit arrives
           zoom: 3.5,
-          attributionControl: { compact: true },
+          // A still mini map shows its credit as text next to it instead
+          // (the compact control opens itself and covers a small map).
+          attributionControl: interactive ? { compact: true } : false,
           interactive,
           // Labels in the user's script are handled by the style; keep the
           // map upright and simple on a phone.

@@ -18,7 +18,11 @@ export default function MapPage() {
   const packs = useLiveQuery(() => db.packs.where("status").equals("ready").toArray(), []);
   const { settings } = useSettings();
   const loc = useLocation();
-  const { focus, setFocus } = useMapStore();
+  // The focus request is read once on mount and cleared at once, so a later
+  // plain visit frames the packs again. (Reading it live and clearing on
+  // unmount lost it under React's development double-effect.)
+  const [focus] = useState(() => useMapStore.getState().focus);
+  const setFocus = useMapStore((s) => s.setFocus);
   const [selectedId, setSelectedId] = useState<string | null>(focus?.placeId ?? null);
   const [recentre, setRecentre] = useState<{ center: [number, number]; zoom: number } | null>(null);
 
@@ -26,9 +30,7 @@ export default function MapPage() {
   const selected = useMemo(() => places?.find((p) => p.id === selectedId) ?? null, [places, selectedId]);
   const onSelect = useCallback((id: string | null) => setSelectedId(id), []);
 
-  // A focus request is consumed once: leaving and coming back shows the packs
-  // again. The selected place was seeded from it in the useState above.
-  useEffect(() => () => setFocus(null), [setFocus]);
+  useEffect(() => setFocus(null), [setFocus]);
 
   const radiusM = focus?.radiusM ?? null;
   const position = focus?.radiusM && focus.center ? { lng: focus.center[0], lat: focus.center[1] } : loc.pos;

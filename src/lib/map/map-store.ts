@@ -19,3 +19,8 @@ export const useMapStore = create<MapStore>((set) => ({
   focus: null,
   setFocus: (focus) => set({ focus }),
 }));
+
+/** Zoom that fits a circle of `radiusM` on a phone screen: 1 km → 14, 10 km → 11. */
+export function zoomForRadius(radiusM: number): number {
+  return Math.max(3, Math.min(16, Math.round(14 - Math.log2(radiusM / 1000))));
+}

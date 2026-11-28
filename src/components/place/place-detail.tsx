@@ -12,6 +12,8 @@ import { distancePhrase } from "@/lib/engine/phrase";
 import { CATEGORY_LABELS, compassPoint } from "@/lib/place/nearby";
 import { narrationIn } from "@/lib/place/narration";
 import { useNearby, usePlace } from "@/lib/place/use-place";
+import { useMapStore } from "@/lib/map/map-store";
+import { LazyMap } from "@/components/map/lazy-map";
 import { MarkButtons } from "./mark-buttons";
 import { PhotoStrip } from "./photo-strip";
 import { PlayButton } from "./play-button";
@@ -87,9 +89,30 @@ export function PlaceDetail({ id }: { id: string }) {
         </section>
       ) : null}
 
+      <MiniMap place={place} />
       <NearbyList place={place} units={settings.units} />
       <Sources place={place} />
     </main>
+  );
+}
+
+// A still map with the place pinned; tapping opens the Map tab on it.
+function MiniMap({ place }: { place: Place }) {
+  const router = useRouter();
+  const setFocus = useMapStore((s) => s.setFocus);
+  const open = () => {
+    setFocus({ center: [place.lng, place.lat], zoom: 15, placeId: place.id });
+    router.push("/map");
+  };
+  return (
+    <section className="px-4 pt-6" aria-labelledby="where">
+      <h2 id="where" className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">Where</h2>
+      <button type="button" onClick={open} className="relative block h-44 w-full overflow-hidden rounded-lg border" aria-label={`Open ${place.name} on the map`}>
+        <LazyMap className="absolute inset-0" places={[place]} focus={{ center: [place.lng, place.lat], zoom: 13 }} selectedId={place.id} interactive={false} />
+        <span className="pointer-events-none absolute right-2 bottom-2 rounded-md bg-background/90 px-2 py-1 text-xs font-medium shadow">Open map</span>
+      </button>
+      <p className="mt-1 text-[11px] text-muted-foreground">Map © OpenMapTiles, data © OpenStreetMap contributors, tiles by OpenFreeMap</p>
+    </section>
   );
 }
 

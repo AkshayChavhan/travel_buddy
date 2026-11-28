@@ -27,3 +27,14 @@ describe("geojson builders", () => {
     expect(unionBbox([[73, 18, 74, 19], [72.5, 18.5, 73.5, 19.5]])).toEqual([72.5, 18, 74, 19.5]);
   });
 });
+
+describe("zoomForRadius", () => {
+  it("halves the scale per zoom level", async () => {
+    const { zoomForRadius } = await import("@/lib/map/map-store");
+    expect(zoomForRadius(1_000)).toBe(14);
+    expect(zoomForRadius(2_000)).toBe(13);
+    expect(zoomForRadius(5_000)).toBe(12);
+    expect(zoomForRadius(10_000)).toBe(11);
+    expect(zoomForRadius(500_000)).toBe(5);
+  });
+});
