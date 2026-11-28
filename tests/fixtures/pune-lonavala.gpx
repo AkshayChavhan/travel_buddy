@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Mumbai–Pune Expressway, Pune side to Khandala, as a coarse route.
+     Coordinates are approximate (±200 m) and only need to be good enough
+     to place real landmarks on the correct side of the road. -->
+<gpx version="1.1" creator="travel-buddy fixtures">
+  <rte>
+    <rtept lat="18.5600" lon="73.7700"><name>Wakad</name></rtept>
+    <rtept lat="18.6300" lon="73.7400"><name>Ravet</name></rtept>
+    <rtept lat="18.7000" lon="73.6900"><name>Somatane</name></rtept>
+    <rtept lat="18.7350" lon="73.6400"><name>Talegaon</name></rtept>
+    <rtept lat="18.7550" lon="73.5700"><name>Kamshet</name></rtept>
+    <rtept lat="18.7600" lon="73.5100"><name>Karla</name></rtept>
+    <rtept lat="18.7500" lon="73.4500"><name>Malavli</name></rtept>
+    <rtept lat="18.7450" lon="73.4150"><name>Lonavala</name></rtept>
+    <rtept lat="18.7550" lon="73.3850"><name>Khandala</name></rtept>
+    <rtept lat="18.7700" lon="73.3550"><name>Bor Ghat</name></rtept>
+  </rte>
+</gpx>
