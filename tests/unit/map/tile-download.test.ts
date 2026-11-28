@@ -46,10 +46,16 @@ describe("downloadPackTiles", () => {
   });
 
   it("resumes: a second run fetches only what is missing", async () => {
+    // Abort after a fixed number of fetches, not after a timer: under CPU load
+    // a timer could fire before the first tile is stored.
     const first = fakeServer();
     const ac = new AbortController();
-    setTimeout(() => ac.abort(), 5);
-    await downloadPackTiles(db, pack, { fetch: first.fetchFn, signal: ac.signal, concurrency: 2 }).catch(() => {});
+    const counting = (async (input: string | URL | Request, init?: RequestInit) => {
+      const res = await first.fetchFn(input, init);
+      if (first.hits.size >= 20) ac.abort();
+      return res;
+    }) as unknown as typeof fetch;
+    await downloadPackTiles(db, pack, { fetch: counting, signal: ac.signal, concurrency: 2 }).catch(() => {});
     const total = tileCountForPack(pack);
     const had = await db.tiles.count();
     expect(had).toBeGreaterThan(0);

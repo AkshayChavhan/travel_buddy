@@ -42,7 +42,7 @@ Two loops run in this project: how **work** moves (the task loop) and how **data
 
 ## 2. Runtime data flow (how data moves through the app)
 
-Engine (04), voice and guide screen (05), server pack builder (06), phone-side download with offline photos (07) and the on-foot screens, Nearby and place detail (08), are built. Remaining: map (09), accounts and billing (10), LLM polish (11), launch (12). Flow from [../PLAN.md](../PLAN.md), with what exists marked ✔:
+Engine (04), voice and guide screen (05), server pack builder (06), phone-side download with offline photos (07), the on-foot screens, Nearby and place detail (08), and the offline map (09) are built. Remaining: accounts and billing (10), LLM polish (11), launch (12). Flow from [../PLAN.md](../PLAN.md), with what exists marked ✔:
 
 ```
 Online, before the trip
@@ -51,7 +51,8 @@ Online, before the trip
      ✔ tile → Overpass + Wikidata box (+ class resolution) → entities + labels → Wikipedia (2 at a time, 429 retries)
      ✔ merge → category, score, template narration (en/hi/mr) → chunks of 500 → packs + pack_chunks (Postgres)
                             ──▶ ✔ phone: GET manifest → GET chunks (500 places each, resumable per chunk)
-                            ──▶ ✔ IndexedDB (places, packs) + ✔ photo warming into the worker's wikimedia-images cache
+                            ──▶ ✔ IndexedDB (places, packs) ──▶ ✔ map tiles for the pack's bbox (z0..cap, 6 at a time) → tiles table
+                            ──▶ ✔ photo warming (wikimedia-images cache) + ✔ map style/sprites/glyphs warming (map-assets cache)
 
 Offline, during the trip
   ✔ GeoSource (watchPosition | replay | manual) ──▶ ✔ GuideSession.onFix
@@ -68,6 +69,10 @@ Offline, on foot (no session)
           ──▶ ✔ Play guide (Narrator: one place at a time over the same Speaker)
           ──▶ ✔ /place/[id]: photos (worker cache), famous for, story, facts, nearby, sources; Save / Visited → marks table
           ──▶ ✔ Home: Saved places card (live query)
+
+Offline, the map
+  ✔ MapView (lazy MapLibre) ──style──▶ map-assets cache ──tiles──▶ tb:// protocol ──▶ tiles table (then network, then empty)
+          ──▶ ✔ Map tab: clustered pins, position, place card · mini map on detail · Nearby radius circle · last trip route
 ```
 
 Update this section as each topic lands so it describes the real system, not the plan.
