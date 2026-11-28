@@ -18,6 +18,8 @@ A Next.js Progressive Web App that acts as a spoken travel companion. The travel
 | U6 | Install the app to my phone home screen and have it feel native (fullscreen, icon, splash) | Any |
 | U7 | Choose my narration language and voice | Any |
 | U8 | Mark places as visited or saved, and keep a trip log | Any |
+| U9 | Pause, resume, stop or repeat what the guide just said with one big button, without looking at the screen for long | Any |
+| U10 | Make the voice slower or faster, and switch narration language mid-trip | Any |
 
 ### 1.2 Place categories (v1)
 
@@ -205,6 +207,35 @@ Distance rounded: ≥ 2 km to nearest 0.5 km, < 2 km to nearest 100 m, < 300 m s
 - iOS requires the first `speak()` to happen inside a user gesture; the "Start guide" button satisfies this and then keeps the synthesis session alive.
 - Audio ducking: nothing to do; the OS handles mixing with music or navigation.
 
+### 5.5.1 Playback controls
+
+The guide is a small state machine so every button has one clear meaning:
+
+```
+          start guide
+  Idle ───────────────▶ Listening (GPS on, nothing speaking)
+                              │ announcement due
+                              ▼
+                          Speaking ──── utterance ends ───▶ Listening
+                           │   ▲
+                     pause │   │ resume
+                           ▼   │
+                          Paused
+  Stop from any state ───▶ Idle (GPS off, queue cleared, wake lock released)
+```
+
+| Control | What it does | How |
+|---------|--------------|-----|
+| Pause / Resume | Freezes the current sentence and the announcement queue; GPS keeps running so nothing is missed, announcements pile up and are replayed as a cluster list on resume | `speechSynthesis.pause()` / `resume()`. iOS Safari pauses unreliably, so the fallback is `cancel()` plus re-speaking the remainder of the text from the last spoken word boundary (`onboundary` event) |
+| Stop | Ends the guide session entirely: stop speaking, clear the queue, stop GPS, release the wake lock | `speechSynthesis.cancel()` and tear down the session |
+| Repeat | Says the last announcement again, in full | Keep the last utterance text in state; speak it again |
+| Tell me more | Plays the longer `teaser` or `script` for the place just announced | Same queue, higher priority |
+| Speed | Speech rate from 0.7× to 1.5× in 0.1 steps; default 1.0 | `utterance.rate`; applied to the next utterance and, on change during speech, by cancel and re-speak |
+| Language | Switch narration language; takes effect from the next announcement | Picks the matching `famousFor` / `teaser` / `script` field from the pack and a matching voice from `getVoices()`; if the pack has no text in that language, falls back to English and says so once |
+| Mute | Announcements still queue and show on screen, nothing is spoken | Skip `speak()`, keep the visual card |
+
+Controls live in a fixed bar at the bottom of the Guide screen as large buttons (minimum 64 px tall) so they can be hit without looking. Pause/Resume is the biggest. Where the browser supports it, the Media Session API maps headphone and steering-wheel play/pause buttons to Pause/Resume and "next" to Repeat; Web Speech does not register as media on every platform, so this is best-effort.
+
 ### 5.6 Keeping the app alive
 
 - Screen Wake Lock API while a guide session is active, with a dark high-contrast "driving mode" screen showing the next place card in large text.
@@ -232,11 +263,11 @@ Manifest: `display: standalone`, `orientation: any`, theme colour, maskable icon
 
 1. **Home** — Start guide (large), last trip, downloaded packs summary, storage meter.
 2. **Download** — Tabs: Region (map with state and district search) / Trip (origin and destination) / City walk. Shows estimated size and places count before confirming. Progress with pause and resume.
-3. **Guide (live)** — Fullscreen, dark, large type. Shows mode badge, current speed, next announcement card (name, distance, direction arrow, famous for), mute toggle, "Repeat", "Tell me more" button. Cluster picker slides up when needed.
+3. **Guide (live)** — Fullscreen, dark, large type. Shows mode badge, current speed, next announcement card (name, distance, direction arrow, famous for). Bottom control bar with big buttons: Pause/Resume, Stop, Repeat, Tell me more, Mute, plus a speed stepper and a language quick-switch (see 5.5.1). Cluster picker slides up when needed.
 4. **Nearby** — List grouped by category with distance and direction, filters, "Play guide" per item. Opens automatically when stopped.
 5. **Place detail** — Hero image carousel, "Famous for", facts grid, practical info, full narration with play button, nearby places, visited and saved toggles, source attribution (required by Wikipedia CC BY-SA and OSM ODbL).
 6. **Trips** — Past trips with announced and visited places on a map.
-7. **Settings** — Language, voice, verbosity (brief or detailed), announce categories, units, lookahead distance, clear cache.
+7. **Settings** — Narration language (which languages are in the pack is shown), voice per language, speech speed (0.7× to 1.5×, with a "Test voice" button), verbosity (brief or detailed), what happens on Pause (hold announcements vs drop them), announce categories, units, lookahead distance, clear cache. The speed and language settings here are the same values the quick controls on the Guide screen change; both write to the same `settings` table.
 
 ---
 
@@ -267,7 +298,7 @@ travel-buddy/
 │   │   ├── announcer.ts            # policy, queue, cooldown, once-per-trip
 │   │   └── phrase.ts               # direction and distance wording, i18n
 │   ├── db/
-│   │   ├── schema.ts               # Dexie tables: places, packs, trips, announcedLog, settings
+│   │   ├── schema.ts               # Dexie tables: places, packs, trips, announcedLog, settings (language, voice, rate, verbosity, pauseBehaviour)
 │   │   └── queries.ts
 │   ├── voice/tts.ts
 │   ├── download/                   # manifest fetch, chunked resume, tile caching
@@ -293,7 +324,7 @@ travel-buddy/
 |-------|----------|-------------|-----------|
 | 0. Setup | 2 to 3 days | Next.js + TS + Tailwind + Serwist + Dexie + Zustand scaffold, CI, lint, manifest, icons | App installs on Android and iOS, passes Lighthouse PWA audit |
 | 1. Guide engine | 1 week | `lib/engine/*` with full unit tests, fed by a GPS simulator (replay a GPX file) and a hand-written sample pack of 50 places | Simulated drive produces correct left/right/ahead announcements in the console |
-| 2. Voice + live screen | 4 to 5 days | TTS, driving-mode screen, mode badge, wake lock, start/stop session, once-per-trip log | Real drive test with the sample pack announces places correctly |
+| 2. Voice + live screen | 5 to 6 days | TTS, driving-mode screen, mode badge, wake lock, session state machine with Pause/Resume, Stop, Repeat, Tell me more, Mute, speed stepper, language switch, once-per-trip log | Real drive test with the sample pack announces places correctly; every control works with the screen glanced at for under a second |
 | 3. Pack builder | 1.5 weeks | Overpass + Wikidata + Wikipedia fetchers, scoring, template "famous for", region and corridor routes, server cache | Can build a pack for one Indian state and one 300 km highway corridor |
 | 4. Download + offline | 1 week | Download screen, chunked resume, IndexedDB import, image caching, storage meter, airplane-mode test | Full guide run with network disabled |
 | 5. Nearby + cluster picker + detail | 1 week | Stopped-mode list, cluster sheet, place detail with narration script | Tap-to-hear flow works for a city centre |
@@ -315,6 +346,7 @@ Total: roughly 8 to 9 weeks for one developer. Phases 1 and 3 can run in paralle
 | GPS heading unreliable below ~10 km/h | Wrong left/right in walking mode | Use device compass when slow; soften phrasing to "nearby" when heading confidence is low |
 | Battery drain with high-accuracy GPS and screen on | User turns it off | Adaptive polling interval by speed; dim driving screen; show battery tip |
 | TTS voice quality varies by device and language | Poor experience in regional languages | Let the user pick from installed voices; offer pre-rendered audio for top 500 places per pack as a later option |
+| `speechSynthesis.pause()` is unreliable on iOS Safari | Pause button appears to do nothing or resume restarts the sentence | Track the last spoken word boundary and implement Pause as cancel + re-speak the remainder on Resume |
 | Licensing | Legal | Attribution screen for OSM (ODbL), Wikipedia (CC BY-SA), Wikidata (CC0), Commons per-image licence stored with the URL |
 
 ---
