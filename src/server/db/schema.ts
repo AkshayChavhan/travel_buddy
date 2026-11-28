@@ -1,4 +1,4 @@
-import { integer, jsonb, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, integer, jsonb, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
 import type { AdapterAccountType } from "next-auth/adapters";
 import type { Place } from "@/lib/domain/place";
 
@@ -86,3 +86,22 @@ export const verificationTokens = pgTable(
 );
 
 export type UserRow = typeof users.$inferSelect;
+
+// One subscription per user, mirroring Razorpay's own status words. No row
+// means the user is on the free trial (PLAN 6A.3).
+export const subscriptions = pgTable("subscriptions", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  userId: text("user_id").notNull().unique().references(() => users.id, { onDelete: "cascade" }),
+  razorpaySubscriptionId: text("razorpay_subscription_id").unique(),
+  razorpayCustomerId: text("razorpay_customer_id"),
+  planId: text("plan_id"),
+  status: text("status").notNull(), // created | authenticated | active | pending | halted | cancelled | completed | expired
+  currentPeriodEnd: timestamp("current_period_end", { withTimezone: true }),
+  cancelAtPeriodEnd: boolean("cancel_at_period_end").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type SubscriptionRow = typeof subscriptions.$inferSelect;

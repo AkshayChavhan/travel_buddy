@@ -19,7 +19,12 @@ const MIGRATIONS = path.join(process.cwd(), "drizzle");
 let instance: Promise<Db> | null = null;
 
 export function getDb(): Promise<Db> {
-  if (!instance) instance = open();
+  if (!instance) {
+    instance = open().catch((e) => {
+      instance = null; // a failed open (locked data dir, bad URL) must not poison every later request
+      throw e;
+    });
+  }
   return instance;
 }
 

@@ -15,7 +15,8 @@
     "test:e2e": "playwright test",
     "pack:build": "tsx scripts/build-pack.ts",
     "db:generate": "drizzle-kit generate",
-    "seed:fixture": "tsx scripts/seed-fixture-pack.ts"
+    "seed:fixture": "tsx scripts/seed-fixture-pack.ts",
+    "db:reset": "rm -rf .data/pglite && npm run seed:fixture"
   },
   "dependencies": {
     "@auth/drizzle-adapter": "^1.11.3",
