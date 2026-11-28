@@ -5,32 +5,37 @@ Two loops run in this project: how **work** moves (the task loop) and how **data
 ## 1. Task loop (how every piece of work happens)
 
 ```
- pick task in docs/TASKS.md
+ pick topic in docs/TASKS.md
           │
           ▼
- new topic? ──yes──▶ branch off main: NN_topic
-          │ no
-          ▼
- write learning/NN_topic/MM_description.md   (what and why, before touching code)
+ branch off main: NN_topic
           │
           ▼
- do the work
+ split the topic into small sub-tasks in TASKS.md (one commit each)
           │
           ▼
- recheck the learning doc against what really happened, fix drift
+ ┌─ for each sub-task ──────────────────────────────────────────────────────┐
+ │ write learning/NN_topic/MM_description.md  (what and why, before code)   │
+ │          │                                                               │
+ │          ▼                                                               │
+ │ do the work, with short "why" comments in code                           │
+ │          │                                                               │
+ │          ▼                                                               │
+ │ recheck the learning doc, fix drift, add "What I learned"                │
+ │          │                                                               │
+ │          ▼                                                               │
+ │ TASKS.md → Done; ARCHITECTURE.md / PROJECT_FLOW.md if structure changed  │
+ │          │                                                               │
+ │          ▼                                                               │
+ │ git commit (subject: NN_topic_MM_description_<short>, body: what + why)  │
+ │ git push; first commit of the topic also opens the PR (gh pr create)     │
+ └──────────────────────────────────────────────────────────────────────────┘
           │
           ▼
- ask user to confirm the doc ──corrections──▶ fold in immediately
+ all sub-tasks Done → gh pr merge --merge --delete-branch → checkout main, pull
           │
           ▼
- TASKS.md → Done; ARCHITECTURE.md / PROJECT_FLOW.md updated if structure or data flow changed
-          │
-          ▼
- ask before commit ──"commit"──▶ git commit → git push → gh pr create against main
-                                  message: NN_topic_MM_description_<ten word summary>
-          │
-          ▼
- merge the PR on GitHub (not locally)
+ user reviews merged PR and learning docs later; corrections folded in at once
 ```
 
 ## 2. Runtime data flow (how data moves through the app)

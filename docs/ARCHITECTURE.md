@@ -4,7 +4,7 @@ Current state: **no code yet**. This file tracks the system as it actually exist
 
 ## Built
 
-Nothing. The repository holds `CLAUDE.md`, `PLAN.md`, `docs/` and `learning/`.
+No application code. The repository holds `CLAUDE.md`, `PLAN.md`, `docs/` and `learning/`, and is a git repo with a GitHub remote (see topic 01).
 
 ## Planned (summary of PLAN.md)
 
@@ -27,3 +27,4 @@ Rule of the design: everything that needs the network runs on the server at pack
 | Date | Decision | Why |
 |------|----------|-----|
 | 2026-11-28 | Adopt the CLAUDE.md learning-doc loop before any code | Documentation trail is a goal of the project, not a by-product |
+| 2026-11-28 | Claude runs the whole git loop (commit, push, PR, merge) without asking; one small commit per sub-task; merge commits, never squash | User wants to learn from the history later, not approve each step |

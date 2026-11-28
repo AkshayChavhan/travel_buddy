@@ -27,9 +27,12 @@ travel-buddy/
 
 ## What is deliberately not done
 
-- No `git init`. The git rules say never commit without asking, and initialising the repo and creating `main` is its own topic (`02_repo_setup`) so it gets its own learning doc.
-- No application code. That starts at topic `03_app_scaffold`.
+- No application code. That starts at topic `02_app_scaffold`.
 
 ## Recheck after the work
 
 Everything above was created as described. One judgment call: the rules reference three docs under `docs/` that did not exist, so skeletons were created for them rather than leaving the rules pointing at missing files. The task board was pre-filled with the nine PLAN.md phases as topics 03 to 11 so there is a numbered sequence to follow.
+
+## Correction after review
+
+The user did not confirm this doc as-is. Two of the pasted rules did not fit how they want to work: they do not want to be asked before commits, PRs or merges, and they want every big task broken into small commits with descriptions they can learn from. Those changes are described in [02_autonomous_git_small_commits.md](02_autonomous_git_small_commits.md). The original doc said `git init` was left for a separate topic because committing needed permission; that reason no longer holds, so repo initialisation became sub-task 1.3 of this topic instead ([03_init_git_and_remote.md](03_init_git_and_remote.md)).

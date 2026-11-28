@@ -1,29 +1,38 @@
 # CLAUDE.md — travel-buddy
 
-This project exists to learn how to build things to a high engineering standard — the documentation trail matters as much as the code.
+This project exists to learn how to build things to a high engineering standard — the documentation trail matters as much as the code. The user will read the commits, PRs and learning docs later to understand how everything was built, so every step must be small and explained.
 
 ## Rules for every task
 
-1. Before starting, write/update a learning doc at `learning/NN_topic/MM_description.md`, where `NN_topic` is numbered in the order topics were first introduced (e.g. `01_claude_code_rules`, `02_repo_setup`, `03_guide_engine`, ...) and `MM_description.md` numbers docs within that topic. Explain what's about to happen and why. Keep it short, plain language, add a diagram if it helps.
-2. Do the work.
-3. After finishing, recheck the doc against what actually happened, update it if it drifted, then ask the user to confirm it's correct / makes sense. Fold in any correction immediately.
-4. Update [docs/TASKS.md](docs/TASKS.md): move the task's status to `Done`.
-5. Keep [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/PROJECT_FLOW.md](docs/PROJECT_FLOW.md) current whenever a task changes the system's structure or how data moves through it.
+1. Before starting a topic, split it into small sub-tasks in [docs/TASKS.md](docs/TASKS.md). Each sub-task should be one coherent change that ends in one commit (roughly 15 to 60 minutes of work, never a whole phase at once).
+2. Before starting a sub-task, write/update a learning doc at `learning/NN_topic/MM_description.md`, where `NN_topic` is numbered in the order topics were first introduced (e.g. `01_claude_code_rules`, `02_app_scaffold`, `03_guide_engine`, ...) and `MM_description.md` numbers docs within that topic. Explain what's about to happen and why. Keep it short, plain language, add a diagram if it helps.
+3. Do the work. Add short comments in the code where a reader would otherwise wonder "why this way?". Do not comment the obvious.
+4. After finishing, recheck the doc against what actually happened, update it if it drifted, and record anything surprising in a "What I learned" section. Do not wait for the user to confirm; they review the merged PRs and learning docs later and may send corrections, which get folded in immediately.
+5. Update [docs/TASKS.md](docs/TASKS.md): move the sub-task's status to `Done`.
+6. Keep [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/PROJECT_FLOW.md](docs/PROJECT_FLOW.md) current whenever a task changes the system's structure or how data moves through it.
 
 See [docs/PROJECT_FLOW.md](docs/PROJECT_FLOW.md) for the full picture of this loop. The product plan lives in [PLAN.md](PLAN.md).
 
 ## Git rules
 
-1. Never commit without asking first. Always get explicit permission from the user before running `git commit` (or `git push`), even if the rest of the task is already approved.
-2. When told to commit, do the whole sequence. A single "commit" instruction authorizes `git commit` → `git push` → opening a PR against `main` (`gh pr create`) as one combined action — don't stop partway and ask again between those steps.
-3. Commit message format: use the related learning doc's path, with `/` replaced by `_` and the `.md` dropped — e.g. a doc at `learning/01_repo_setup/01_init_git.md` commits as:
+1. Commit, push, open the PR and merge it yourself. Do not ask the user for permission at any of these steps; they have asked to be left out of the git loop. The one exception is anything destructive (force push, history rewrite, branch deletion other than the merged topic branch, deleting files the user created), which still needs an explicit ask.
+2. One commit per sub-task. Small commits, each one reviewable on its own. Never bundle unrelated changes.
+3. Commit message format: subject line is the related learning doc's path, with `/` replaced by `_` and the `.md` dropped, followed by a ten-word-or-less description. Then a blank line and a body of 2 to 6 plain-language sentences saying what changed and why, written for someone learning from the history. Example for a doc at `learning/01_claude_code_rules/01_adopt_rules.md`:
 
 ```
-01_repo_setup_01_init_git_<description_of_ticket_in_10_words>
+01_claude_code_rules_01_adopt_rules_add working rules and docs skeleton
+
+Adds CLAUDE.md with the task loop and git conventions, plus empty
+docs/TASKS.md, ARCHITECTURE.md and PROJECT_FLOW.md so the rules have
+somewhere to point. No application code yet; that starts in topic 02.
 ```
+
+4. End every commit message with `Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>`.
 
 ## Branch rules
 
-1. One branch per topic. Before starting work on a new topic, create a new branch off `main`, named after the topic itself, in order, e.g. `01_claude_code_rules`, `02_repo_setup`, `03_guide_engine`, ...
-2. Do all of that topic's work and commits on that branch (per the commit message format above).
-3. Merge via PR. When the topic's work is done and confirmed, push the branch and open a GitHub PR (`gh pr create`) to merge it into `main`. Merge the PR on GitHub rather than merging locally.
+1. One branch per topic. Before starting work on a new topic, create a new branch off `main`, named after the topic itself, in order, e.g. `01_claude_code_rules`, `02_app_scaffold`, `03_guide_engine`, ...
+2. Do all of that topic's work and commits on that branch (per the commit message format above). Push after every commit so the remote always has the latest.
+3. Open the PR early. Create the PR against `main` with `gh pr create` after the first commit of the topic, with a description that lists the sub-tasks and links the learning docs. Keep the description updated as sub-tasks land.
+4. Merge when the topic is done. When every sub-task of the topic is `Done` and its docs are rechecked, merge the PR with `gh pr merge --merge --delete-branch`. Never squash: the individual small commits must survive in `main` history for learning. Then `git checkout main && git pull`.
+5. PR descriptions end with `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
