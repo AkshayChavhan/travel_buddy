@@ -3,6 +3,7 @@
 import { db } from "@/lib/db";
 import type { PackManifest } from "@/lib/domain/pack";
 import { downloadPack, fetchManifest, removePack, DownloadError } from "./pack-client";
+import { imagesToWarm, warmImages } from "./images";
 
 // Page-wide download manager: one AbortController per running download so
 // the UI can pause, and a "build then download" flow for new packs. Progress
@@ -36,6 +37,9 @@ export async function start(manifest: PackManifest): Promise<void> {
   running.set(manifest.id, ac);
   try {
     await downloadPack(db, manifest, { signal: ac.signal });
+    // Photos of the important places, so the detail screen works offline too.
+    const places = await db.places.where("packIds").equals(manifest.id).toArray();
+    void warmImages(imagesToWarm(places), { signal: ac.signal });
   } catch (e) {
     if (!(e instanceof DOMException && e.name === "AbortError")) throw e;
   } finally {

@@ -72,7 +72,7 @@ Plan changes requested after review, before code starts.
 | 7.1 | Pack download client: manifest, chunked fetch with resume, import into IndexedDB, progress; tested with the real pack fixture | Done | [01_pack_download_client.md](../learning/07_download_offline/01_pack_download_client.md) |
 | 7.2 | Download screen: popular packs, region presets, trip (geocoded origin/destination), city; request a build and download | Done | [02_download_screen.md](../learning/07_download_offline/02_download_screen.md) |
 | 7.3 | Downloaded packs management: progress, pause/resume, delete, storage meter, persistent storage; Home packs card | Done | [03_pack_management.md](../learning/07_download_offline/03_pack_management.md) |
-| 7.4 | Image caching: service worker runtime cache for Wikimedia images, warm the cache for top places on download | Todo | |
+| 7.4 | Image caching: service worker runtime cache for Wikimedia images, warm the cache for top places on download | Done | [04_image_cache.md](../learning/07_download_offline/04_image_cache.md) |
 | 7.5 | Airplane-mode end-to-end test: download the fixture pack through a mocked API, go offline, drive the guide | Todo | |
 
 ## 08_nearby_cluster_detail (PLAN Phase 5)
