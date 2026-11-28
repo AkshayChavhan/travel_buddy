@@ -48,7 +48,7 @@ export const COOLDOWN_MS: Record<TravelMode, number> = { driving: 20_000, walkin
 export function planAnnouncements(state: AnnouncerState, input: AnnouncerInput): { state: AnnouncerState; actions: AnnouncerAction[] } {
   const { now, mode, busy, paused, onPause, language, units } = input;
   const withinM = input.withinM ?? Number.POSITIVE_INFINITY;
-  let s: AnnouncerState = { ...state, announced: new Set(state.announced), held: new Map(state.held) };
+  const s: AnnouncerState = { ...state, announced: new Set(state.announced), held: new Map(state.held) };
   const actions: AnnouncerAction[] = [];
 
   // Stopped: open the Nearby list once per stop, speak nothing on its own.

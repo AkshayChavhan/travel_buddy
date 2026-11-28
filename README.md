@@ -20,7 +20,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open http://localhost:3000. On the Guide screen, **Try a demo drive** replays a real stretch of the Mumbai–Pune Expressway over a built-in sample pack, so you can see and hear the guide without leaving your desk.
 
 ## Scripts
 
