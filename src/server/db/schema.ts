@@ -105,3 +105,13 @@ export const subscriptions = pgTable("subscriptions", {
 });
 
 export type SubscriptionRow = typeof subscriptions.$inferSelect;
+
+// Every webhook Razorpay sends, stored before it is applied. The primary key
+// is Razorpay's own event id, which makes a redelivery a no-op.
+export const webhookEvents = pgTable("webhook_events", {
+  id: text("id").primaryKey(),
+  event: text("event").notNull(),
+  payload: jsonb("payload").$type<unknown>().notNull(),
+  receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
+  applied: boolean("applied").notNull().default(false),
+});
