@@ -20,11 +20,17 @@ export type SynthLike = Pick<SpeechSynthesis, "speak" | "cancel" | "pause" | "re
 export type UtteranceCtor = new (text: string) => SpeechSynthesisUtterance;
 
 const RESUME_WATCHDOG_MS = 1_200;
+// Engines sometimes never fire `end` (headless browsers, some Android voices
+// after a pause). An utterance is considered finished after the time it would
+// plausibly take to say it, plus a margin, so the guide never stalls.
+const MS_PER_CHAR = 90;
+const END_WATCHDOG_MARGIN_MS = 4_000;
 
 export class Speaker {
   private current: { utter: SpeechSynthesisUtterance; text: string; opts: SpeakOptions; charIndex: number; resolve: () => void } | null = null;
   private pausedByUs = false;
   private watchdog: ReturnType<typeof setTimeout> | null = null;
+  private endWatchdog: ReturnType<typeof setTimeout> | null = null;
   private resumedEvidence = false;
 
   constructor(
@@ -88,6 +94,7 @@ export class Speaker {
 
   cancel() {
     this.clearWatchdog();
+    this.clearEndWatchdog();
     const cur = this.current;
     this.current = null;
     this.pausedByUs = false;
@@ -118,6 +125,16 @@ export class Speaker {
     }
     const entry = { utter, text, opts, charIndex: charOffset, resolve };
     this.current = entry;
+    const finish = () => {
+      if (this.current !== entry) return; // cancelled or replaced
+      this.clearWatchdog();
+      this.clearEndWatchdog();
+      this.current = null;
+      this.pausedByUs = false;
+      opts.onEnd?.();
+      resolve();
+    };
+    this.armEndWatchdog(entry, finish);
     utter.onstart = () => {
       if (fireStart) opts.onStart?.();
     };
@@ -129,18 +146,12 @@ export class Speaker {
     utter.onresume = () => {
       this.resumedEvidence = true;
     };
-    utter.onend = () => {
-      if (this.current !== entry) return; // cancelled or replaced
-      this.clearWatchdog();
-      this.current = null;
-      this.pausedByUs = false;
-      opts.onEnd?.();
-      resolve();
-    };
+    utter.onend = finish;
     utter.onerror = (e) => {
       if (this.current !== entry) return;
       if (e.error === "interrupted" || e.error === "canceled") return; // our own cancel
       this.clearWatchdog();
+      this.clearEndWatchdog();
       this.current = null;
       this.pausedByUs = false;
       resolve();
@@ -151,5 +162,20 @@ export class Speaker {
   private clearWatchdog() {
     if (this.watchdog) this.timers.clearTimeout(this.watchdog);
     this.watchdog = null;
+  }
+
+  private armEndWatchdog(entry: NonNullable<typeof this.current>, finish: () => void) {
+    this.clearEndWatchdog();
+    const rate = entry.opts.rate ?? 1;
+    const budget = (entry.text.length * MS_PER_CHAR) / rate + END_WATCHDOG_MARGIN_MS;
+    this.endWatchdog = this.timers.setTimeout(() => {
+      if (this.current === entry && !this.pausedByUs) finish();
+      else if (this.current === entry) this.armEndWatchdog(entry, finish); // paused: try again later
+    }, budget);
+  }
+
+  private clearEndWatchdog() {
+    if (this.endWatchdog) this.timers.clearTimeout(this.endWatchdog);
+    this.endWatchdog = null;
   }
 }

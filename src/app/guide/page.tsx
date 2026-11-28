@@ -10,12 +10,18 @@ import { NearbySheet } from "@/components/guide/nearby-sheet";
 import { useSettings } from "@/lib/db/hooks";
 import { useGuideSession } from "@/lib/guide/use-session";
 import { useGuideStore } from "@/lib/store/guide-store";
+import { demoGeoSource, loadDemoPack } from "@/lib/demo/demo-drive";
 
 export default function GuidePage() {
   const g = useGuideSession();
   const { settings } = useSettings();
   const speedKmh = g.estimate?.speedMps != null ? Math.round(g.estimate.speedMps * 3.6) : null;
   const next = g.candidates.find((c) => c.place.id !== g.current?.placeId && c.place.id !== g.last?.placeId) ?? null;
+
+  const startDemo = async () => {
+    await loadDemoPack();
+    await g.start(demoGeoSource());
+  };
 
   if (g.session === "idle" || g.session === "starting") {
     return (
@@ -31,9 +37,14 @@ export default function GuidePage() {
           </p>
           {g.error ? <p role="alert" className="rounded-lg bg-destructive/10 px-4 py-3 text-destructive">{g.error}</p> : null}
         </div>
-        <Button size="xl" className="w-full text-xl" onClick={() => void g.start()} disabled={g.session === "starting"}>
-          <LocateFixed aria-hidden /> {g.session === "starting" ? "Starting…" : "Start guide"}
-        </Button>
+        <div className="flex flex-col gap-3">
+          <Button size="xl" className="w-full text-xl" onClick={() => void g.start()} disabled={g.session === "starting"}>
+            <LocateFixed aria-hidden /> {g.session === "starting" ? "Starting…" : "Start guide"}
+          </Button>
+          <Button size="lg" variant="ghost" className="w-full" onClick={() => void startDemo()} disabled={g.session === "starting"}>
+            Try a demo drive (Kamshet to Khandala, 10× speed)
+          </Button>
+        </div>
       </main>
     );
   }

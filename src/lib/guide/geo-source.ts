@@ -33,19 +33,21 @@ export function browserGeoSource(): GeoSource {
   };
 }
 
-/** Emits pre-computed fixes on a timer, `speedup` times faster than real time. */
+/**
+ * Emits pre-computed fixes on a timer, `speedup` times faster than real time.
+ * The fixes keep their own timestamps: the engine's clock is route time, so
+ * cooldowns and mode hold times still mean seconds of driving, not seconds
+ * of demo. (Re-stamping to wall time made a 20 s cooldown span 4 km at 10×.)
+ */
 export function replayGeoSource(fixes: RawFix[], speedup = 1): GeoSource {
   return {
     start(onFix) {
       let i = 0;
       let timer: ReturnType<typeof setTimeout> | null = null;
-      const base = Date.now();
-      const t0 = fixes[0]?.at ?? 0;
       const tickNext = () => {
         if (i >= fixes.length) return;
         const f = fixes[i++];
-        // Re-stamp so the engine's clock matches wall time at the chosen speed-up.
-        onFix({ ...f, at: base + (f.at - t0) / speedup });
+        onFix(f);
         if (i < fixes.length) timer = setTimeout(tickNext, (fixes[i].at - f.at) / speedup);
       };
       tickNext();

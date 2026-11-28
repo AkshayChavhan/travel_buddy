@@ -35,4 +35,5 @@ The class takes the synthesis object and the utterance constructor as parameters
 
 - A `boundary` event's `charIndex` is the *start* of the word being spoken. The first version skipped past that word when resuming, dropping "Karla" from "Karla Caves". Resuming from the boundary itself repeats at most one word, which sounds natural; the test for the iOS path caught it.
 - `onerror` with `error: "interrupted"` or `"canceled"` fires for our own `cancel()` and must be ignored, otherwise every replacement utterance looks like a failure.
+- **Added in 5.5:** an end watchdog. Some engines never fire `end` (headless Chromium, some Android voices after a pause); the utterance is now considered finished after a duration estimated from its length and rate, so the session can never stall on a silent engine.
 - Voices are not necessarily loaded when the page opens (Chrome fires `voiceschanged` later). The Settings screen in 5.2 will re-read the list on that event.

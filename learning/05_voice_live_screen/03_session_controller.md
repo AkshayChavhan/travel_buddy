@@ -22,7 +22,7 @@
 
 Supporting pieces:
 
-- `geo-source.ts` — the same interface for three sources: the browser's `watchPosition`, a timed replay of pre-computed fixes (for the desktop demo), and a manual source the tests drive by hand.
+- `geo-source.ts` — the same interface for three sources: the browser's `watchPosition`, a timed replay of pre-computed fixes (for the desktop demo), and a manual source the tests drive by hand. *(Corrected in 5.5: the replay keeps the fixes' own timestamps instead of re-stamping to wall time, so the engine's cooldowns stay in route seconds.)*
 - `wake-lock.ts` — takes the screen wake lock and re-takes it when the tab becomes visible again.
 - The Zustand store grows the fields the screen needs: `estimate`, `candidates`, `cluster`, `nearby`, `error`, and `current` / `last` announcements with a title for the card.
 

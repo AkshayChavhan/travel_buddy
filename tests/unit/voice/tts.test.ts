@@ -79,6 +79,24 @@ describe("Speaker", () => {
     expect(synth.cancelled).toBe(1);
   });
 
+  it("finishes on its own when the engine never fires end", async () => {
+    const onEnd = vi.fn();
+    const p = speaker.speak("twenty characters!!", { onEnd, rate: 1 }); // 19 chars → 1.7 s + 4 s margin
+    vi.advanceTimersByTime(5_000);
+    expect(speaker.speaking).toBe(true);
+    vi.advanceTimersByTime(1_000);
+    await p;
+    expect(speaker.speaking).toBe(false);
+    expect(onEnd).toHaveBeenCalledOnce();
+  });
+
+  it("the end watchdog waits while paused", () => {
+    speaker.speak("twenty characters!!");
+    speaker.pause();
+    vi.advanceTimersByTime(10_000);
+    expect(speaker.speaking).toBe(true);
+  });
+
   it("warmUp speaks a silent empty utterance", () => {
     speaker.warmUp();
     expect(synth.spoken[0].text).toBe("");

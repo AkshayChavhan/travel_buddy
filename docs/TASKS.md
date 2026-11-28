@@ -52,7 +52,7 @@ Plan changes requested after review, before code starts.
 | 5.2 | Settings persistence hook and the Settings screen (language, voice, speed, verbosity, pause behaviour, categories, units, lookahead) | Done | [02_settings_screen.md](../learning/05_voice_live_screen/02_settings_screen.md) |
 | 5.3 | Guide session controller: geolocation, wake lock, IndexedDB place source, engine → store → voice, trips and announced log | Done | [03_session_controller.md](../learning/05_voice_live_screen/03_session_controller.md) |
 | 5.4 | Guide screen: dark fullscreen, mode and speed, announcement card, control bar, cluster picker, in-guide Nearby sheet | Done | [04_guide_screen.md](../learning/05_voice_live_screen/04_guide_screen.md) |
-| 5.5 | Demo drive from the sample pack and a Playwright test of the guide screen | Todo | |
+| 5.5 | Demo drive from the sample pack and a Playwright test of the guide screen | Done | [05_demo_drive_and_e2e.md](../learning/05_voice_live_screen/05_demo_drive_and_e2e.md) |
 
 ## 06_pack_builder (PLAN Phase 3)
 

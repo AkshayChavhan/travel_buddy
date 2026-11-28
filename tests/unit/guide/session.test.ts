@@ -7,7 +7,7 @@ import { GuideSession } from "@/lib/guide/session";
 import { manualGeoSource } from "@/lib/guide/geo-source";
 import { useGuideStore } from "@/lib/store/guide-store";
 import { Speaker } from "@/lib/voice/tts";
-import { samplePlaces } from "../../fixtures/sample-pack";
+import { samplePlaces } from "@/lib/demo/sample-pack";
 import { FakeSynth, FakeUtterance } from "../voice/fake-synth";
 
 const route = parseGpx(readFileSync(new URL("../../fixtures/pune-lonavala.gpx", import.meta.url), "utf8"));

@@ -4,7 +4,7 @@ import { GuideEngine } from "@/lib/engine/guide-engine";
 import { parseGpx, routeToFixes, stationaryFixes } from "@/lib/engine/replay";
 import { distanceM } from "@/lib/engine/geo";
 import { DEFAULT_SETTINGS } from "@/lib/domain/settings";
-import { samplePlaceSource } from "../../fixtures/sample-pack";
+import { samplePlaceSource } from "@/lib/demo/sample-pack";
 import type { AnnouncerAction } from "@/lib/engine/announcer";
 
 const gpx = readFileSync(new URL("../../fixtures/pune-lonavala.gpx", import.meta.url), "utf8");
