@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Download as DownloadIcon, Loader2 } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
+import { PackList } from "@/components/download/pack-list";
 import { PlaceSearch } from "@/components/download/place-search";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,6 +15,7 @@ import type { PackManifest } from "@/lib/domain/pack";
 import type { GeoHit } from "@/lib/download/geocode";
 import { requestAndDownload, start, type BuildRequest } from "@/lib/download/manager";
 import { estimatePlaces, REGION_PRESETS } from "@/lib/download/regions";
+import { requestPersistence } from "@/lib/download/storage";
 
 type Busy = { key: string; stage: "building" | "downloading" } | null;
 
@@ -28,6 +30,12 @@ export default function DownloadPage() {
     fetch("/api/packs").then((r) => (r.ok ? r.json() : [])).then(setPopular).catch(() => setPopular([]));
   }, []);
 
+  const build = (key: string, req: BuildRequest) =>
+    run(key, async () => {
+      await requestPersistence(); // first real download: ask the browser to keep our data
+      await requestAndDownload({ ...req, languages }, (stage) => setBusy({ key, stage }));
+    });
+
   const run = async (key: string, fn: () => Promise<void>) => {
     setError(null);
     setBusy({ key, stage: "building" });
@@ -39,12 +47,14 @@ export default function DownloadPage() {
       setBusy(null);
     }
   };
-  const build = (key: string, req: BuildRequest) => run(key, () => requestAndDownload({ ...req, languages }, (stage) => setBusy({ key, stage })));
-
   return (
     <main className="flex flex-1 flex-col gap-4">
       <PageHeader title="Download" subtitle="Save a region or a route to your phone before the trip. Works offline afterwards." />
       {error ? <p role="alert" className="mx-4 rounded-lg bg-destructive/10 px-4 py-3 text-sm text-destructive">{error}</p> : null}
+      <div className="px-4">
+        <h2 className="mb-2 text-lg font-semibold">On this phone</h2>
+        <PackList />
+      </div>
       <Tabs defaultValue="region" className="px-4">
         <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="popular">Popular</TabsTrigger>
