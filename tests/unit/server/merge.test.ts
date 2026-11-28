@@ -7,7 +7,8 @@ import { parseSummary } from "@/server/sources/wikipedia";
 
 const read = (d: string, f: string) => JSON.parse(readFileSync(new URL(`../../fixtures/${d}/${f}`, import.meta.url), "utf8"));
 const osm = parseOverpass(read("overpass", "lonavala.json") as OverpassResponse);
-const wdItems = parseBoxResponse(read("wikidata", "box-lonavala.json") as SparqlResponse);
+// The fixture's items carry whitelist class ids directly, so instances double as matched classes here.
+const wdItems = parseBoxResponse(read("wikidata", "box-lonavala.json") as SparqlResponse).map(({ instances, ...r }) => ({ ...r, classes: instances }));
 const entities = Object.fromEntries(parseEntities(read("wikidata", "entities-karla-bhaja.json") as EntitiesResponse).map((e) => [e.qid, e]));
 const labels = Object.fromEntries(Object.entries((read("wikidata", "labels.json") as EntitiesResponse).entities).map(([q, e]) => [q, Object.fromEntries(Object.entries(e.labels ?? {}).map(([l, v]) => [l, v.value]))]));
 const karlaSummary = parseSummary("en", read("wikipedia", "summary-karla.json"))!;
@@ -72,6 +73,14 @@ describe("templateNarration", () => {
     expect(n.famousFor).toBe("Ancient Buddhist caves in India, a Monument of National Importance.");
     expect(n.teaser.split(". ").length).toBeLessThanOrEqual(3);
     expect(n.script.length).toBeGreaterThan(n.teaser.length);
+  });
+  it("does not repeat a year the description already contains, and keeps Hindi free of English connectors", () => {
+    const c = matchCandidates(osm, wdItems).find((x) => x.qid === "Q6372431")!;
+    const e = { ...entities.Q6372431, inception: "1892" };
+    const s = { ...karlaSummary, description: "Building in Pune, built 1892" };
+    expect(templateNarration(c, "cave", e, labels, s).famousFor).toBe("Building in Pune, built 1892, a Monument of National Importance.");
+    const hi = templateNarration(c, "cave", entities.Q6372431, labels, { ...karlaSummary, description: "भारत में गुफा परिसर" }, undefined, "hi").famousFor;
+    expect(hi).toBe("भारत में गुफा परिसर, राष्ट्रीय महत्व का स्मारक।");
   });
   it("falls back to the class label without Wikipedia", () => {
     const c = matchCandidates(osm, wdItems).find((x) => x.qid === "Q38752")!;

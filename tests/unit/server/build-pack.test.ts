@@ -13,6 +13,10 @@ function fakeFetch() {
   const fetchFn = vi.fn(async (url: string) => {
     log.push(url);
     if (url.includes("overpass")) return json(read("overpass", "lonavala.json"));
+    if (url.includes("query.wikidata.org") && decodeURIComponent(url).includes("VALUES ?cls")) {
+      const ids = ["Q1785071", "Q57821", "Q35509", "Q1370598", "Q34038", "Q12323", "Q131681", "Q23397", "Q133056", "Q2393184"];
+      return json(JSON.stringify({ results: { bindings: ids.map((q) => ({ cls: { value: `http://www.wikidata.org/entity/${q}` }, w: { value: `http://www.wikidata.org/entity/${q}` } })) } }));
+    }
     if (url.includes("query.wikidata.org")) return json(read("wikidata", "box-lonavala.json"));
     if (url.includes("wbgetentities") && url.includes("props=labels&")) return json(read("wikidata", "labels.json"));
     if (url.includes("wbgetentities")) return json(read("wikidata", "entities-karla-bhaja.json"));

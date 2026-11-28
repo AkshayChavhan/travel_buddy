@@ -5,7 +5,7 @@
    "itemLabel",
    "lat",
    "lon",
-   "class",
+   "instance",
    "sitelinks",
    "image"
   ]
@@ -13,10 +13,6 @@
  "results": {
   "bindings": [
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q133056"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q16901102"
@@ -40,13 +36,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.3667"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q133056"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q23397"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q65091247"
@@ -74,13 +70,13 @@
     "image": {
      "type": "uri",
      "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Lohgad%20fort%20lonavala.jpg"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q23397"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q23397"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q65091247"
@@ -108,13 +104,13 @@
     "image": {
      "type": "uri",
      "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Lohgad%20fort%20lonavala.jpg"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q23397"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q23397"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q65091247"
@@ -142,13 +138,13 @@
     "image": {
      "type": "uri",
      "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Lohgad%20fort%20lonavala.jpg"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q23397"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q23397"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q65091247"
@@ -176,13 +172,13 @@
     "image": {
      "type": "uri",
      "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Lohgad%20fort%20lonavala.jpg"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q23397"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q23397"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q65091247"
@@ -210,13 +206,13 @@
     "image": {
      "type": "uri",
      "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Lohgad%20fort%20lonavala.jpg"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q23397"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q23397"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q65091247"
@@ -244,13 +240,13 @@
     "image": {
      "type": "uri",
      "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Lohgad%20fort%20lonavala.jpg"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q23397"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q23397"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q65091247"
@@ -278,13 +274,13 @@
     "image": {
      "type": "uri",
      "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Lohgad%20fort%20lonavala.jpg"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q23397"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q23397"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q65091247"
@@ -312,13 +308,13 @@
     "image": {
      "type": "uri",
      "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Lohgad%20fort%20lonavala.jpg"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q23397"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q23397"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q65091247"
@@ -346,13 +342,13 @@
     "image": {
      "type": "uri",
      "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Lohgad%20fort%20lonavala.jpg"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q23397"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -380,13 +376,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -414,13 +410,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -448,13 +444,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -482,13 +478,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -516,13 +512,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -550,13 +546,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -584,13 +580,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -618,13 +614,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -652,13 +648,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -686,13 +682,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -720,13 +716,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -754,13 +750,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -788,13 +784,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -822,13 +818,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -856,13 +852,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -890,13 +886,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -924,13 +920,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -958,13 +954,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -992,13 +988,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -1026,13 +1022,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -1060,13 +1056,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -1094,13 +1090,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -1128,13 +1124,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -1162,13 +1158,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -1196,13 +1192,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -1230,13 +1226,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -1264,13 +1260,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -1298,13 +1294,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -1332,13 +1328,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -1366,13 +1362,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -1400,13 +1396,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -1434,13 +1430,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -1468,13 +1464,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -1502,13 +1498,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -1536,13 +1532,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -1570,13 +1566,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -1604,13 +1600,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -1638,13 +1634,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -1672,13 +1668,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -1706,13 +1702,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -1740,13 +1736,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -1774,13 +1770,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -1808,13 +1804,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -1842,13 +1838,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -1876,13 +1872,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -1910,13 +1906,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -1944,13 +1940,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -1978,13 +1974,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -2012,13 +2008,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -2046,13 +2042,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -2080,13 +2076,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -2114,13 +2110,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -2148,13 +2144,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -2182,13 +2178,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -2216,13 +2212,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -2250,13 +2246,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -2284,13 +2280,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -2318,13 +2314,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -2352,13 +2348,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -2386,13 +2382,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -2420,13 +2416,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -2454,13 +2450,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -2488,13 +2484,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1370598"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -2522,13 +2518,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1370598"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q35509"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q854709"
@@ -2556,13 +2552,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.48194487"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q35509"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q35509"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6372431"
@@ -2590,13 +2586,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47055556"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q35509"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q57821"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6667935"
@@ -2624,13 +2620,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47640833"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q57821"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q34038"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q38752"
@@ -2654,81 +2650,81 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.381388888"
-    }
-   },
-   {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q57821"
     },
-    "item": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q3635161"
-    },
-    "sitelinks": {
-     "datatype": "http://www.w3.org/2001/XMLSchema#integer",
-     "type": "literal",
-     "value": "8"
-    },
-    "image": {
-     "type": "uri",
-     "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Rajmachi%20Fort%20%28153460031%29.jpeg"
-    },
-    "itemLabel": {
-     "xml:lang": "en",
-     "type": "literal",
-     "value": "Rajmachi Fort"
-    },
-    "lat": {
-     "datatype": "http://www.w3.org/2001/XMLSchema#double",
-     "type": "literal",
-     "value": "18.83059701"
-    },
-    "lon": {
-     "datatype": "http://www.w3.org/2001/XMLSchema#double",
-     "type": "literal",
-     "value": "73.39503896"
-    }
-   },
-   {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1785071"
-    },
-    "item": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q3635161"
-    },
-    "sitelinks": {
-     "datatype": "http://www.w3.org/2001/XMLSchema#integer",
-     "type": "literal",
-     "value": "8"
-    },
-    "image": {
-     "type": "uri",
-     "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Rajmachi%20Fort%20%28153460031%29.jpeg"
-    },
-    "itemLabel": {
-     "xml:lang": "en",
-     "type": "literal",
-     "value": "Rajmachi Fort"
-    },
-    "lat": {
-     "datatype": "http://www.w3.org/2001/XMLSchema#double",
-     "type": "literal",
-     "value": "18.83059701"
-    },
-    "lon": {
-     "datatype": "http://www.w3.org/2001/XMLSchema#double",
-     "type": "literal",
-     "value": "73.39503896"
-    }
-   },
-   {
-    "class": {
+    "instance": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q34038"
+    }
+   },
+   {
+    "item": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q3635161"
     },
+    "sitelinks": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+     "type": "literal",
+     "value": "8"
+    },
+    "image": {
+     "type": "uri",
+     "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Rajmachi%20Fort%20%28153460031%29.jpeg"
+    },
+    "itemLabel": {
+     "xml:lang": "en",
+     "type": "literal",
+     "value": "Rajmachi Fort"
+    },
+    "lat": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#double",
+     "type": "literal",
+     "value": "18.83059701"
+    },
+    "lon": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#double",
+     "type": "literal",
+     "value": "73.39503896"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q57821"
+    }
+   },
+   {
+    "item": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q3635161"
+    },
+    "sitelinks": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+     "type": "literal",
+     "value": "8"
+    },
+    "image": {
+     "type": "uri",
+     "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Rajmachi%20Fort%20%28153460031%29.jpeg"
+    },
+    "itemLabel": {
+     "xml:lang": "en",
+     "type": "literal",
+     "value": "Rajmachi Fort"
+    },
+    "lat": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#double",
+     "type": "literal",
+     "value": "18.83059701"
+    },
+    "lon": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#double",
+     "type": "literal",
+     "value": "73.39503896"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1785071"
+    }
+   },
+   {
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q19805931"
@@ -2751,13 +2747,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.381388888"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q34038"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q1785071"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q6667935"
@@ -2785,13 +2781,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.47640833"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1785071"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q12323"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q26794356"
@@ -2815,13 +2811,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.39594"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q12323"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q12323"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q18601901"
@@ -2849,13 +2845,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.3965"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q12323"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q2393184"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q1929511"
@@ -2883,13 +2879,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.407219444"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q2393184"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q131681"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q65091247"
@@ -2917,13 +2913,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.486111111"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q131681"
     }
    },
    {
-    "class": {
-     "type": "uri",
-     "value": "http://www.wikidata.org/entity/Q3914"
-    },
     "item": {
      "type": "uri",
      "value": "http://www.wikidata.org/entity/Q7721721"
@@ -2947,9 +2943,13 @@
      "datatype": "http://www.w3.org/2001/XMLSchema#double",
      "type": "literal",
      "value": "73.4979"
+    },
+    "instance": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q3914"
     }
    }
   ]
  },
- "_note": "Recorded from query.wikidata.org on 2026-11-28, class-filtered box query over 18.60,73.30-18.85,73.65, trimmed to 12 items for tests."
+ "_note": "Recorded from query.wikidata.org on 2026-11-28, class-filtered box query over 18.60,73.30-18.85,73.65, trimmed to 12 items for tests. Column 'class' renamed to 'instance' when the box query stopped using subclass chains."
 }

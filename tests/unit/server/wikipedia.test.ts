@@ -34,6 +34,22 @@ describe("parseSummary / fetchSummary", () => {
   });
 });
 
+describe("rate limiting", () => {
+  it("retries a 429 after the Retry-After delay and then succeeds", async () => {
+    let calls = 0;
+    const sleeps: number[] = [];
+    const fetchFn = vi.fn(async () => (++calls === 1 ? new Response("", { status: 429, headers: { "Retry-After": "3" } }) : ok(summary)));
+    const s = await fetchSummary("en", "Karla Caves", { fetch: fetchFn, sleep: async (ms) => void sleeps.push(ms) });
+    expect(s?.title).toBe("Karla Caves");
+    expect(sleeps).toEqual([3_000]);
+  });
+  it("gives up after four attempts and reports the status", async () => {
+    const fetchFn = vi.fn(async () => new Response("", { status: 503 }));
+    await expect(fetchSummary("en", "x", { fetch: fetchFn, sleep: async () => {} })).rejects.toThrow(/503/);
+    expect(fetchFn).toHaveBeenCalledTimes(4);
+  });
+});
+
 describe("fetchMonthlyViews", () => {
   it("averages complete months and skips the partial current one", async () => {
     const fetchFn = vi.fn(async (url: string) => {

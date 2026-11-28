@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import {
-  buildBoxQuery, categoryFromClasses, fetchEntities, fetchLabels, fetchWikidataBox, parseBoxResponse, parseEntities,
-  type EntitiesResponse, type SparqlResponse,
+  buildBoxQuery, buildClassQuery, categoryFromClasses, fetchEntities, fetchLabels, fetchWikidataBox, parseBoxResponse, parseClassResponse, parseEntities,
+  resolveClasses, type EntitiesResponse, type SparqlResponse,
 } from "@/server/sources/wikidata";
 
 const read = (f: string) => JSON.parse(readFileSync(new URL(`../../fixtures/wikidata/${f}`, import.meta.url), "utf8"));
@@ -11,22 +11,41 @@ const ents = read("entities-karla-bhaja.json") as EntitiesResponse;
 const labels = read("labels.json") as EntitiesResponse;
 const bbox = { south: 18.6, west: 73.3, north: 18.85, east: 73.65 };
 
-describe("buildBoxQuery", () => {
-  it("uses lon lat order in WKT corners and matches classes through subclass chains", () => {
+// The whitelist classes themselves resolve to themselves; that is what the
+// class query answers for the recorded fixture (its items carry whitelist ids).
+const classFixture: SparqlResponse = {
+  results: {
+    bindings: ["Q1785071", "Q57821", "Q35509", "Q1370598", "Q34038", "Q12323", "Q131681", "Q23397", "Q133056", "Q2393184"].map((q) => ({
+      cls: { value: `http://www.wikidata.org/entity/${q}` }, w: { value: `http://www.wikidata.org/entity/${q}` },
+    })),
+  },
+};
+
+describe("queries", () => {
+  it("box query uses lon lat order in WKT corners and only direct classes (no subclass chains)", () => {
     const q = buildBoxQuery(bbox);
     expect(q).toContain('"Point(73.3 18.6)"');
     expect(q).toContain('"Point(73.65 18.85)"');
-    expect(q).toContain("wdt:P31/wdt:P279* ?class");
-    expect(q).toContain("wd:Q1785071"); // fort
+    expect(q).toContain("?item wdt:P31 ?instance");
+    expect(q).not.toContain("P279*");
+  });
+  it("class query checks the given ids against the whitelist through subclass chains", () => {
+    const q = buildClassQuery(["Q1", "Q2"]);
+    expect(q).toContain("VALUES ?cls { wd:Q1 wd:Q2 }");
+    expect(q).toContain("wd:Q1785071");
+    expect(q).toContain("?cls wdt:P279* ?w");
+  });
+  it("parseClassResponse maps class → whitelist ids", () => {
+    expect(parseClassResponse(classFixture).Q1785071).toEqual(["Q1785071"]);
   });
 });
 
 describe("parseBoxResponse", () => {
   const items = parseBoxResponse(box);
-  it("folds one row per class into one item with all matched classes", () => {
+  it("folds one row per class into one item with all its classes", () => {
     const lohagad = items.find((i) => i.qid === "Q6667935")!;
     expect(lohagad.label).toBe("Lohagad");
-    expect(lohagad.classes.sort()).toEqual(["Q1785071", "Q57821"]);
+    expect(lohagad.instances.sort()).toEqual(["Q1785071", "Q57821"]);
     expect(lohagad.sitelinks).toBe(13);
     expect(lohagad.lat).toBeCloseTo(18.7098, 3);
     expect(lohagad.image).toMatch(/\.(jpg|JPG|png)$/);
@@ -75,16 +94,28 @@ describe("parseEntities", () => {
 });
 
 describe("fetchers", () => {
-  it("fetchWikidataBox sends Accept and User-Agent and parses", async () => {
+  it("fetchWikidataBox runs the box query, resolves classes once, and keeps only whitelisted items", async () => {
     const fetchFn = vi.fn(async (url: string, init?: RequestInit) => {
       expect(url).toContain("query.wikidata.org/sparql?query=");
       const h = init?.headers as Record<string, string>;
       expect(h.Accept).toContain("sparql-results+json");
       expect(h["User-Agent"]).toContain("travel-buddy");
-      return new Response(JSON.stringify(box), { status: 200 });
+      return new Response(JSON.stringify(decodeURIComponent(url).includes("VALUES ?cls") ? classFixture : box), { status: 200 });
     });
-    const items = await fetchWikidataBox(bbox, { fetch: fetchFn });
+    const cache = new Map<string, string[]>();
+    const items = await fetchWikidataBox(bbox, { fetch: fetchFn, classCache: cache });
     expect(items.length).toBeGreaterThan(5);
+    expect(items.find((i) => i.qid === "Q6667935")?.classes.sort()).toEqual(["Q1785071", "Q57821"]);
+    expect(items.find((i) => i.qid === "Q7721721")).toBeUndefined(); // the school: class not whitelisted
+    expect(fetchFn).toHaveBeenCalledTimes(2);
+    await resolveClasses(["Q1785071"], { fetch: fetchFn, classCache: cache });
+    expect(fetchFn).toHaveBeenCalledTimes(2); // cached, no extra request
+  });
+  it("sparql retries busy responses with backoff and gives up with the status", async () => {
+    const sleeps: number[] = [];
+    const fetchFn = vi.fn(async () => new Response("", { status: 504 }));
+    await expect(fetchWikidataBox(bbox, { fetch: fetchFn, sleep: async (ms) => void sleeps.push(ms) })).rejects.toThrow(/504/);
+    expect(sleeps).toEqual([3_000, 6_000, 12_000, 24_000]);
   });
   it("fetchEntities batches 50 ids per request", async () => {
     const fetchFn = vi.fn(async (url: string) => (url ? new Response(JSON.stringify(ents), { status: 200 }) : new Response("", { status: 400 })));

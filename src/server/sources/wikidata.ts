@@ -23,8 +23,7 @@ export const PLACE_CLASSES: Array<{ qid: string; label: string; category: string
   { qid: "Q16970", label: "church building", category: "church" },
   { qid: "Q1370598", label: "structure of worship", category: "temple" },
   { qid: "Q33506", label: "museum", category: "museum" },
-  { qid: "Q1200957", label: "science museum", category: "science" },
-  { qid: "Q40357", label: "planetarium", category: "science" },
+  { qid: "Q1200957", label: "tourist destination", category: "other" },
   { qid: "Q34038", label: "waterfall", category: "waterfall" },
   { qid: "Q131681", label: "reservoir", category: "lake" },
   { qid: "Q23397", label: "lake", category: "lake" },
@@ -40,7 +39,6 @@ export const PLACE_CLASSES: Array<{ qid: string; label: string; category: string
   { qid: "Q570116", label: "tourist attraction", category: "other" },
   { qid: "Q2416723", label: "theme park", category: "other" },
   { qid: "Q43501", label: "zoo", category: "wildlife" },
-  { qid: "Q1414991", label: "ghat", category: "viewpoint" },
 ];
 
 export type WdBoxItem = {
@@ -53,16 +51,20 @@ export type WdBoxItem = {
   image?: string; // Commons file name
 };
 
-export function buildBoxQuery(b: Bbox, limit = 2_000): string {
-  const classes = PLACE_CLASSES.map((c) => `wd:${c.qid}`).join(" ");
-  return `SELECT ?item ?itemLabel ?lat ?lon ?class ?sitelinks ?image WHERE {
-  VALUES ?class { ${classes} }
+/**
+ * Cheap box query: every item with coordinates in the box, its direct classes
+ * (P31), sitelink count and image. No subclass chains here: with P31/P279*
+ * inside the box query the server timed out (504) on a 0.5° tile. The
+ * subclass check is a separate, cached query over the distinct class ids.
+ */
+export function buildBoxQuery(b: Bbox, limit = 5_000): string {
+  return `SELECT ?item ?itemLabel ?lat ?lon ?instance ?sitelinks ?image WHERE {
   SERVICE wikibase:box {
     ?item wdt:P625 ?loc .
     bd:serviceParam wikibase:cornerSouthWest "Point(${b.west} ${b.south})"^^geo:wktLiteral .
     bd:serviceParam wikibase:cornerNorthEast "Point(${b.east} ${b.north})"^^geo:wktLiteral .
   }
-  ?item wdt:P31/wdt:P279* ?class .
+  ?item wdt:P31 ?instance .
   ?item wikibase:sitelinks ?sitelinks .
   OPTIONAL { ?item wdt:P18 ?image . }
   BIND(geof:latitude(?loc) AS ?lat) BIND(geof:longitude(?loc) AS ?lon)
@@ -71,14 +73,23 @@ export function buildBoxQuery(b: Bbox, limit = 2_000): string {
 LIMIT ${limit}`;
 }
 
+/** Which of the given classes are (subclasses of) whitelist classes. */
+export function buildClassQuery(classIds: string[]): string {
+  const whitelist = PLACE_CLASSES.map((c) => `wd:${c.qid}`).join(" ");
+  const values = classIds.map((q) => `wd:${q}`).join(" ");
+  return `SELECT ?cls ?w WHERE { VALUES ?cls { ${values} } VALUES ?w { ${whitelist} } ?cls wdt:P279* ?w . }`;
+}
+
 type SparqlBinding = Record<string, { value: string }>;
 export type SparqlResponse = { results: { bindings: SparqlBinding[] } };
 
 const qidOf = (uri: string) => uri.slice(uri.lastIndexOf("/") + 1);
 
-/** One row per class match comes back; fold them into one item each. */
-export function parseBoxResponse(res: SparqlResponse): WdBoxItem[] {
-  const items = new Map<string, WdBoxItem>();
+export type RawBoxItem = Omit<WdBoxItem, "classes"> & { instances: string[] };
+
+/** One row per instance class comes back; fold them into one item each. */
+export function parseBoxResponse(res: SparqlResponse): RawBoxItem[] {
+  const items = new Map<string, RawBoxItem>();
   for (const r of res.results.bindings) {
     const qid = qidOf(r.item.value);
     const it = items.get(qid) ?? {
@@ -86,27 +97,70 @@ export function parseBoxResponse(res: SparqlResponse): WdBoxItem[] {
       label: r.itemLabel?.value ?? qid,
       lat: Number(r.lat.value),
       lng: Number(r.lon.value),
-      classes: [],
+      instances: [],
       sitelinks: Number(r.sitelinks?.value ?? 0),
       image: r.image ? decodeURIComponent(r.image.value.replace(/^.*\/Special:FilePath\//, "")) : undefined,
     };
-    const cls = qidOf(r.class.value);
-    if (!it.classes.includes(cls)) it.classes.push(cls);
+    const inst = qidOf((r.instance ?? r.class).value);
+    if (!it.instances.includes(inst)) it.instances.push(inst);
     items.set(qid, it);
   }
   // Items whose label is just their Q-id have no English name: not useful to announce.
   return [...items.values()].filter((it) => it.label !== it.qid);
 }
 
-export type WdOptions = { fetch?: FetchLike; userAgent?: string };
+/** cls → matched whitelist ids. */
+export function parseClassResponse(res: SparqlResponse): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  for (const r of res.results.bindings) {
+    const cls = qidOf(r.cls.value);
+    const w = qidOf(r.w.value);
+    (out[cls] ??= []).push(w);
+  }
+  return out;
+}
+
+export type WdOptions = { fetch?: FetchLike; userAgent?: string; sleep?: (ms: number) => Promise<void>; classCache?: Map<string, string[]> };
 const UA = "travel-buddy-pack-builder/0.1";
+const SPARQL = "https://query.wikidata.org/sparql";
+
+async function sparql(query: string, opts: WdOptions): Promise<SparqlResponse> {
+  const fetchFn = opts.fetch ?? fetch;
+  const sleep = opts.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
+  let last = "";
+  for (let i = 0; i < 4; i++) {
+    const res = await fetchFn(`${SPARQL}?query=${encodeURIComponent(query)}`, { headers: { Accept: "application/sparql-results+json", "User-Agent": opts.userAgent ?? UA } });
+    if (res.ok) return (await res.json()) as SparqlResponse;
+    last = `HTTP ${res.status}`;
+    if (res.status === 400) break; // our query is wrong; retrying will not help
+    await sleep(3_000 * 2 ** i); // 429 / 5xx: the public endpoint is busy
+  }
+  throw new Error(`Wikidata SPARQL → ${last}`);
+}
+
+/** The cache lets one build resolve each class id once across all its tiles. */
+export async function resolveClasses(classIds: string[], opts: WdOptions = {}): Promise<Map<string, string[]>> {
+  const cache = opts.classCache ?? new Map<string, string[]>();
+  const unknown = [...new Set(classIds)].filter((c) => !cache.has(c));
+  for (let i = 0; i < unknown.length; i += 200) {
+    const batch = unknown.slice(i, i + 200);
+    const matched = parseClassResponse(await sparql(buildClassQuery(batch), opts));
+    for (const c of batch) cache.set(c, matched[c] ?? []);
+  }
+  return cache;
+}
 
 export async function fetchWikidataBox(b: Bbox, opts: WdOptions = {}): Promise<WdBoxItem[]> {
-  const fetchFn = opts.fetch ?? fetch;
-  const url = `https://query.wikidata.org/sparql?query=${encodeURIComponent(buildBoxQuery(b))}`;
-  const res = await fetchFn(url, { headers: { Accept: "application/sparql-results+json", "User-Agent": opts.userAgent ?? UA } });
-  if (!res.ok) throw new Error(`Wikidata SPARQL → HTTP ${res.status}`);
-  return parseBoxResponse((await res.json()) as SparqlResponse);
+  const raw = parseBoxResponse(await sparql(buildBoxQuery(b), opts));
+  const classes = await resolveClasses(raw.flatMap((r) => r.instances), opts);
+  const out: WdBoxItem[] = [];
+  for (const r of raw) {
+    const matched = [...new Set(r.instances.flatMap((i) => classes.get(i) ?? []))];
+    if (matched.length === 0) continue;
+    const { instances: _instances, ...rest } = r;
+    out.push({ ...rest, classes: matched });
+  }
+  return out;
 }
 
 // ---- entities ----

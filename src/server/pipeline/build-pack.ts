@@ -16,7 +16,7 @@ import { corridorBbox, fetchRoute, simplifyRoute, withinCorridor, type LngLat } 
 export const PACK_FORMAT_VERSION = "1";
 const MAX_TILE_DEG = 0.5; // Overpass/Wikidata are asked per tile this big at most
 const MAX_AREA_DEG2 = 9; // ~3° × 3°: a large state; bigger requests are refused
-const CONCURRENCY = 4;
+const CONCURRENCY = 2; // Wikimedia answers 429 to anonymous bursts; two workers plus retries stay under the limit
 const EXTRACT_MIN_SITELINKS = 3; // only places this notable get the long article body
 const REUSE_DAYS = 30;
 
@@ -30,6 +30,7 @@ export type BuildDeps = {
   fetch?: FetchLike;
   onProgress?: (stage: string, detail?: string) => void;
   now?: () => Date;
+  force?: boolean; // rebuild even if a fresh pack for the same request exists
 };
 
 export type BuildResult = { manifest: PackManifest; places: Place[]; reused: boolean };
@@ -47,7 +48,7 @@ export async function buildPack(req: PackRequest, deps: BuildDeps): Promise<Buil
   const languages = req.languages ?? ["en"];
 
   const existing = await findPackByRequestKey(deps.db, key);
-  if (existing?.status === "ready" && existing.builtAt && now().getTime() - existing.builtAt.getTime() < REUSE_DAYS * 86_400_000) {
+  if (!deps.force && existing?.status === "ready" && existing.builtAt && now().getTime() - existing.builtAt.getTime() < REUSE_DAYS * 86_400_000) {
     progress("reuse", existing.id);
     const { getChunk } = await import("../db/packs-repo");
     const places: Place[] = [];
@@ -101,11 +102,12 @@ export async function collect(area: Bbox, languages: string[], deps: Pick<BuildD
   const tiles = tile(area);
   const osm: RawOsmPlace[] = [];
   const wdItems: WdBoxItem[] = [];
+  const classCache = new Map<string, string[]>(); // class ids resolved once per build
   for (const [i, t] of tiles.entries()) {
     progress("osm", `tile ${i + 1}/${tiles.length}`);
     osm.push(...parseOverpass(await fetchOverpass(t, { fetch: deps.fetch })));
     progress("wikidata", `tile ${i + 1}/${tiles.length}`);
-    wdItems.push(...(await fetchWikidataBox(t, { fetch: deps.fetch })));
+    wdItems.push(...(await fetchWikidataBox(t, { fetch: deps.fetch, classCache })));
   }
   const osmUnique = dedupeBy(osm, (o) => o.osmId);
   const wdUnique = dedupeBy(wdItems, (w) => w.qid);

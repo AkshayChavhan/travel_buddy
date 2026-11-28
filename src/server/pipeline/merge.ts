@@ -138,12 +138,23 @@ export function templateNarration(c: Candidate, category: Category, entity: WdEn
   const L = (qid: string) => labels[qid]?.[lang] ?? labels[qid]?.en ?? qid;
   const classLabel = c.wd ? (labels[c.wd.classes[0]]?.[lang] ?? category) : category;
   const heritage = entity?.heritage.filter((h) => labels[h]).map(L) ?? [];
-  const bits: string[] = [];
-  if (summary?.description) bits.push(cap(summary.description));
-  else bits.push(cap(classLabel));
-  if (entity?.inception) bits.push(`from ${formatInception(entity.inception)}`);
-  if (heritage.length) bits.push(`a ${heritage[0]}`);
-  const famousFor = (bits.length > 1 ? `${bits[0]}, ${bits.slice(1).join(", ")}.` : `${bits[0]}.`).replace(/\.\.$/, ".");
+  // Wikipedia's one-liner is best, unless the article is really about the
+  // village or town of the same name ("Rajmachi: village in Maharashtra").
+  const settlement = /\b(village|town|city|census town|municipality|taluka|suburb)\b/i;
+  const lead = summary?.description && !settlement.test(summary.description) ? cap(summary.description) : cap(classLabel);
+  const year = entity?.inception ? formatInception(entity.inception) : undefined;
+  let famousFor: string;
+  if (lang === "en") {
+    const bits = [lead];
+    // Skip "from 1892" when the description already says "built 1892".
+    if (year && !lead.includes(year.replace(/ BCE$/, ""))) bits.push(`from ${year}`);
+    if (heritage.length) bits.push(`a ${heritage[0]}`);
+    famousFor = bits.length > 1 ? `${bits[0]}, ${bits.slice(1).join(", ")}.` : `${bits[0]}.`;
+  } else {
+    // Other languages: no English connectors; a plain comma list reads fine in Hindi and Marathi.
+    famousFor = [lead, heritage[0]].filter(Boolean).join(", ") + (lang === "hi" || lang === "mr" ? "।" : ".");
+  }
+  famousFor = famousFor.replace(/\.\.$/, ".");
   const teaser = summary ? firstSentences(summary.extract, 2) : famousFor;
   const script = extract ? firstSentences(extract, 8) : summary ? summary.extract : famousFor;
   return { famousFor: famousFor.slice(0, 200), teaser, script };

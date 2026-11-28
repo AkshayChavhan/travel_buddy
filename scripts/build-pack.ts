@@ -2,12 +2,14 @@
 //   npx tsx scripts/build-pack.ts region "Lonavala" 73.3 18.6 73.65 18.85 en,hi
 //   npx tsx scripts/build-pack.ts corridor 73.8567 18.5204 73.385 18.755 15 en
 //   npx tsx scripts/build-pack.ts city "Pune" 73.8567 18.5204 8 en
+// Add --force to rebuild instead of reusing a stored pack.
 // Writes the places to data/packs/<id>.json as well, for inspection.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { getDb } from "@/server/db";
 import { buildPack, type PackRequest } from "@/server/pipeline/build-pack";
 
-const [kind, ...rest] = process.argv.slice(2);
+const force = process.argv.includes("--force");
+const [kind, ...rest] = process.argv.slice(2).filter((a) => a !== "--force");
 const langs = (s?: string) => (s ? s.split(",") : ["en"]);
 let req: PackRequest;
 if (kind === "region") {
@@ -28,6 +30,7 @@ const t0 = Date.now();
 const db = await getDb();
 const { manifest, places, reused } = await buildPack(req, {
   db,
+  force,
   onProgress: (stage, detail) => console.log(`[${((Date.now() - t0) / 1000).toFixed(1)}s] ${stage}${detail ? ` ${detail}` : ""}`),
 });
 mkdirSync("data/packs", { recursive: true });
