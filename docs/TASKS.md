@@ -82,7 +82,7 @@ Branch `08_nearby_cluster_detail`. Goal: the tap-to-hear flow. Stop anywhere, se
 | # | Sub-task | Status | Learning doc |
 |---|----------|--------|--------------|
 | 8.1 | Place library: places around a point (geohash square), category grouping, compass direction, narration text per situation, and a Narrator (play/pause/stop one place at a time over the shared Speaker) with unit tests | Done | [01_place_library.md](../learning/08_nearby_cluster_detail/01_place_library.md) |
-| 8.2 | Place detail screen: hero photo, famous for, facts grid, practical info, full narration with Play, nearby places, source attribution (Wikipedia CC BY-SA, Wikidata CC0, OSM ODbL), not-on-this-phone state | Todo | [02_place_detail.md](../learning/08_nearby_cluster_detail/02_place_detail.md) |
+| 8.2 | Place detail screen: hero photo, famous for, facts grid, practical info, full narration with Play, nearby places, source attribution (Wikipedia CC BY-SA, Wikidata CC0, OSM ODbL), not-on-this-phone state | Done | [02_place_detail.md](../learning/08_nearby_cluster_detail/02_place_detail.md) |
 | 8.3 | Nearby screen: live location (permission states), radius picker, category chips, name search, grouped list with distance and direction, Play guide per row, browse-a-pack fallback when location is unavailable | Todo | [03_nearby_screen.md](../learning/08_nearby_cluster_detail/03_nearby_screen.md) |
 | 8.4 | Saved and visited marks (Dexie v2 `marks` table), toggles on detail, Saved filter on Nearby, Saved card on Home; Details links from the guide's cluster sheet, Nearby sheet and announcement card | Todo | [04_marks_and_guide_links.md](../learning/08_nearby_cluster_detail/04_marks_and_guide_links.md) |
 | 8.5 | End-to-end test with a mocked GPS position over the real pack: Nearby list, filter, detail, narration button, save; recheck docs and architecture | Todo | [05_nearby_e2e.md](../learning/08_nearby_cluster_detail/05_nearby_e2e.md) |
@@ -98,6 +98,8 @@ Headline: Auth.js (Google + magic link), users and subscriptions tables, Razorpa
 ## 11_llm_polish_languages (PLAN Phase 8)
 
 Follow-up from 6.6: replace per-title Wikipedia REST calls with batched MediaWiki Action API queries (20 titles per request) so a corridor build fits in the 300 s API window.
+
+Follow-up from 8.2: template teasers can end mid-number ("It is just 10." for Karla Caves, from "10. 9 Kilometers" in the Wikipedia extract); the sentence splitter in `merge.ts` should not stop at a full stop followed by a digit, or the LLM pass should rewrite teasers.
 
 Headline: batch summarisation with structured outputs, Hindi and one regional language, voice selection. Split when started.
 
