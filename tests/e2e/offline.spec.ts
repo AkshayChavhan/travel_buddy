@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { gotoOffline } from "./helpers";
+import { gotoOffline, signInByEmail } from "./helpers";
 
 // Airplane mode, end to end. The server has the recorded Pune–Khandala pack
 // (seeded by playwright.config's webServer command). No request mocking:
@@ -14,7 +14,7 @@ test.describe("offline after a download", () => {
   test.setTimeout(150_000);
 
   test("pack downloads, then the app, the pack and cached photos survive the network going away", async ({ page, context }) => {
-    await page.goto("/download");
+    await signInByEmail(page, "/download"); // downloads are gated since topic 10
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.getByRole("tab", { name: "Popular" }).click();
     const card = page.locator("[data-slot=card]").filter({ hasText: manifest.name });

@@ -42,9 +42,16 @@ Two loops run in this project: how **work** moves (the task loop) and how **data
 
 ## 2. Runtime data flow (how data moves through the app)
 
-Engine (04), voice and guide screen (05), server pack builder (06), phone-side download with offline photos (07), the on-foot screens, Nearby and place detail (08), and the offline map (09) are built. Remaining: accounts and billing (10), LLM polish (11), launch (12). Flow from [../PLAN.md](../PLAN.md), with what exists marked ✔:
+Engine (04), voice and guide screen (05), server pack builder (06), phone-side download with offline photos (07), the on-foot screens, Nearby and place detail (08), the offline map (09) and accounts with trial and billing (10) are built. Remaining: LLM polish (11), launch (12). Flow from [../PLAN.md](../PLAN.md), with what exists marked ✔:
 
 ```
+Account (online when signing in or paying, offline everywhere else)
+  /login ──email──▶ ✔ Auth.js magic link (Resend, or console + dev endpoint) ──▶ users row (createdAt = trial start) ──▶ JWT cookie
+  ✔ GET /api/entitlement ──▶ computeEntitlement(users, subscriptions) ──▶ ES256 token ──▶ phone kv
+  ✔ gates (Start guide, Download) ──▶ verify token with the bundled public key, no network ──▶ ok | /login?next | /locked
+  Account ──Subscribe──▶ ✔ /api/billing/subscribe (Razorpay or fake) ──▶ Checkout ──▶ /api/billing/confirm
+  Razorpay ──▶ ✔ /api/razorpay/webhook (signature, idempotent log) ──▶ subscriptions.status/period end ──▶ next token
+
 Online, before the trip
   user picks region / route ──▶ ✔ POST /api/packs/{region|corridor}
      ✔ requestKey → reuse if < 30 days  else  ✔ (corridor) OSRM route → 15 km buffer
