@@ -1,0 +1,335 @@
+# Travel Buddy: Offline-First Location Guide PWA
+
+A Next.js Progressive Web App that acts as a spoken travel companion. The traveller downloads a region or a trip corridor while online. Afterwards the app works fully offline: it watches GPS, detects whether the user is driving, walking or stopped, and announces nearby famous places with what they are famous for. When several places cluster together it shows a picker so the user chooses what to hear about.
+
+---
+
+## 1. Product scope
+
+### 1.1 Core user stories
+
+| # | As a traveller I want to… | Mode |
+|---|---------------------------|------|
+| U1 | Hear "On your left, 5 km ahead: Bhimbetka Caves, famous for 30,000-year-old rock paintings" while driving on a highway | Driving |
+| U2 | Get richer, slower narration about places within a few hundred metres while walking in a town or inside a heritage site | Walking |
+| U3 | When I stop, see everything near me (temple, museum, viewpoint, cave) and tap one to hear the full guide | Stopped |
+| U4 | Download a state, district, city or a route corridor before my trip so the whole thing works without network | Online prep |
+| U5 | Open a place and read details, see photos, opening hours, entry fee, "famous for", history, nearby places | Any |
+| U6 | Install the app to my phone home screen and have it feel native (fullscreen, icon, splash) | Any |
+| U7 | Choose my narration language and voice | Any |
+| U8 | Mark places as visited or saved, and keep a trip log | Any |
+
+### 1.2 Place categories (v1)
+
+Historical monuments and forts, temples and religious sites, museums and science centres, caves, forests, national parks and wildlife sanctuaries, waterfalls and viewpoints, UNESCO sites, dams and lakes, famous markets and food streets, memorials and planetariums.
+
+### 1.3 Explicitly out of scope for v1
+
+- Turn-by-turn navigation (the user keeps using Google Maps or similar; Travel Buddy runs beside it)
+- User accounts and cloud sync
+- User-generated content and reviews
+- Live traffic, weather, booking
+
+---
+
+## 2. Architecture overview
+
+```
+┌──────────────────────────── Phone (PWA) ─────────────────────────────┐
+│  Next.js App Router UI (React, Tailwind)                             │
+│  ┌───────────────┐ ┌────────────────┐ ┌──────────────┐ ┌──────────┐  │
+│  │ Guide Engine  │ │ Spatial Index  │ │  Voice (TTS) │ │ Map View │  │
+│  │ mode detect   │ │ geohash in     │ │ Web Speech   │ │ MapLibre │  │
+│  │ announce rules│ │ IndexedDB      │ │ API          │ │ +PMTiles │  │
+│  └───────┬───────┘ └───────┬────────┘ └──────────────┘ └────┬─────┘  │
+│          │                 │                                 │        │
+│  ┌───────┴─────────────────┴─────────────────────────────────┴─────┐  │
+│  │ Storage: IndexedDB (Dexie) for places/packs/trips/settings      │  │
+│  │          Cache Storage for app shell, images, map tiles         │  │
+│  └─────────────────────────────┬───────────────────────────────────┘  │
+│  Service Worker (Serwist): precache shell, runtime cache, bg download │
+└────────────────────────────────┬─────────────────────────────────────┘
+                                 │ HTTPS, only while online
+┌────────────────────────────────┴─────────────────────────────────────┐
+│  Next.js Route Handlers (server, same repo)                           │
+│  /api/packs/region   → build or serve a cached region pack            │
+│  /api/packs/corridor → route + buffer + places along the route        │
+│  /api/place/[id]     → full detail (long text, images, hours)         │
+│  Pack builder pipeline: OSM Overpass → Wikidata → Wikipedia → score   │
+│                         → "famous for" summary → compact JSON         │
+│  Cache: Postgres (Drizzle) or SQLite for built packs + place records  │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+Key principle: **all intelligence that needs the network runs at download time on the server**. The phone only does geometry, lookups and speech, so offline behaviour is identical to online behaviour.
+
+---
+
+## 3. Tech stack
+
+| Concern | Choice | Why |
+|---------|--------|-----|
+| Framework | Next.js 15, App Router, TypeScript | Requested. Server routes for the pack builder, static shell for the PWA |
+| UI | Tailwind CSS + shadcn/ui | Fast, accessible components; large touch targets for driving mode |
+| State | Zustand | Small, works well with background GPS loop |
+| PWA / Service worker | Serwist (`@serwist/next`) | Maintained successor of next-pwa; Workbox-based precache and runtime strategies |
+| Local DB | Dexie.js (IndexedDB) | Indexed queries, bulk inserts, versioned schema, large storage budget |
+| Geo math | Turf.js (`distance`, `bearing`, `buffer`, `booleanPointInPolygon`) + `ngeohash` | Battle-tested, tree-shakeable |
+| Map | MapLibre GL JS + PMTiles (Protomaps) | Vector tiles, single-file region extracts cacheable offline, no API key |
+| Routing (prep only) | OSRM public demo or Valhalla; fallback: straight-line corridor | Only needed online to compute a trip corridor |
+| Voice | Web Speech API `speechSynthesis` | On-device voices work offline on iOS Safari and Android Chrome. No audio files to store |
+| Validation | Zod | Pack schema validation on both server and client |
+| Server DB | Postgres via Drizzle (or SQLite for local dev) | Cache built packs, avoid re-hitting rate-limited public APIs |
+| Optional summariser | Claude API (`@anthropic-ai/sdk`, model `claude-opus-5-5`) | Turn raw Wikipedia and Wikidata into a one-line "famous for" and a 60-second spoken script, done once per place at build time |
+| Testing | Vitest (engine, scoring), Playwright (PWA install, offline mode) | Engine logic is pure functions, easy to unit test |
+| Hosting | Vercel (app + routes) or any Node host; Postgres on Neon or Supabase | Zero-config Next.js deploy |
+
+---
+
+## 4. Data sources and the pack builder
+
+### 4.1 Sources (all free and open)
+
+| Source | What we take | Access |
+|--------|-------------|--------|
+| OpenStreetMap via Overpass API | Place geometry, name, category tags (`tourism=*`, `historic=*`, `natural=cave_entrance`, `amenity=place_of_worship`, `leisure=nature_reserve`, `boundary=national_park`, `waterway=waterfall`), `wikidata=*`, `wikipedia=*`, opening hours, fee, website | Overpass QL over HTTPS, rate limited |
+| Wikidata | Structured facts: instance of, inception/built year, heritage designation (UNESCO, ASI), architectural style, religion, elevation, area, image, sitelink count (popularity proxy) | SPARQL endpoint + entity JSON |
+| Wikipedia REST API | Summary extract, full article sections, thumbnail, page views (popularity) | `/page/summary/{title}`, `/page/mobile-sections`, Pageviews API |
+| Wikivoyage | Region-level "see" and "do" lists, local tips | MediaWiki API |
+| Wikimedia Commons | Photos (thumbnail 320 to 640 px) | Thumb URLs, cached in Cache Storage |
+
+### 4.2 Place record schema (what lands on the phone)
+
+```ts
+type Place = {
+  id: string;               // "osm:n123" or "wd:Q456"
+  name: string;
+  localName?: string;       // name in local script
+  lat: number; lng: number;
+  geohash: string;          // precision 6, used as spatial index
+  category: Category;       // enum: fort, temple, museum, cave, park, waterfall, ...
+  famousFor: string;        // ONE sentence, max ~120 chars, spoken while driving
+  teaser: string;           // 2 to 3 sentences, spoken while walking
+  script: string;           // 60 to 90 second narration, played on demand when stopped
+  facts: {                  // structured, shown on detail screen
+    built?: string; by?: string; heritage?: string[];
+    style?: string; religion?: string; area?: string; elevation?: string;
+  };
+  practical?: { hours?: string; fee?: string; bestTime?: string; website?: string };
+  images: string[];         // Commons thumb URLs (cached offline)
+  score: number;            // 0 to 100 importance; drives announce thresholds
+  visibleFromRoadKm?: number; // optional: how far away it is still worth announcing
+  sources: { wikidata?: string; wikipedia?: string; osm?: string };
+};
+```
+
+### 4.3 Importance score
+
+The score decides what gets announced at 80 km/h versus what only appears in the stopped list.
+
+```
+score = 30 * norm(wikipedia sitelink count)
+      + 25 * norm(log monthly pageviews)
+      + 20 * heritage bonus (UNESCO 20, national monument 15, state 8)
+      + 15 * category weight (fort/UNESCO/park high, small shrine low)
+      + 10 * has image and has article
+```
+
+Thresholds: driving announces score ≥ 55, walking ≥ 30, stopped list shows everything within radius sorted by score.
+
+### 4.4 "Famous for" generation
+
+1. **Template first (no LLM).** Build a sentence from Wikidata claims: `"{heritage} {category} from {century}, known for {notable feature}"`. Works for most places and is deterministic.
+2. **LLM polish (optional, server-side, at build time).** For places with a Wikipedia article, send the summary plus the structured facts to Claude and ask for three outputs in a strict JSON schema: `famousFor` (≤120 chars), `teaser` (2 to 3 sentences), `script` (60 to 90 seconds, conversational, no lists). Use structured outputs so the response always parses. Run through the Message Batches API for a whole region at 50% cost. Store results in the server DB so each place is summarised once.
+3. **Translation.** Same call can produce Hindi, Marathi, and other languages. Store per-language fields; the pack download includes only the languages the user picked.
+
+### 4.5 Pack types
+
+| Pack | How defined | Typical size |
+|------|-------------|--------------|
+| Region | User picks state, district, or draws a bounding box on the map | 2,000 to 15,000 places, 5 to 40 MB JSON + 20 to 80 MB tiles |
+| Corridor | User enters origin and destination; server fetches route, buffers 15 km each side, pulls places inside | 300 to 2,000 places, 1 to 6 MB + 10 to 30 MB tiles |
+| City walk | Radius 5 km around a point, max detail, all languages | 200 to 800 places, 2 to 5 MB |
+
+Packs are built once on the server, stored as gzipped JSON plus a manifest (bbox, place count, version, build date, languages). The phone downloads the manifest first, then the places in chunks of 500 so a dropped connection can resume. Map tiles come as a PMTiles range request set cached through the service worker.
+
+---
+
+## 5. The guide engine (runs on the phone, pure TypeScript)
+
+### 5.1 Position and mode detection
+
+- `navigator.geolocation.watchPosition` with `enableHighAccuracy: true`.
+- Smooth with a short rolling window (last 5 fixes) to remove GPS jitter.
+- Heading: use the fix's `heading` when speed > 3 m/s, otherwise compute bearing from the last two smoothed points. Fall back to device orientation when stopped.
+- Mode is derived from speed with hysteresis so it does not flap:
+
+| Mode | Enter when | Lookahead | Radius | Announce threshold |
+|------|-----------|-----------|--------|--------------------|
+| Stopped | speed < 1 km/h for 20 s | none | 2 km (or 500 m in dense areas) | show list, speak only on tap |
+| Walking | 1 to 8 km/h | 300 m | 400 m | score ≥ 30 |
+| Driving | > 20 km/h for 10 s | 3 to 10 km, scales with speed | corridor ±4 km from heading | score ≥ 55 |
+
+### 5.2 Candidate lookup
+
+Every 2 seconds (or every 50 m moved):
+1. Compute the geohash cells covering the lookahead box (precision 5 for driving, 6 for walking).
+2. Query Dexie `places.where('geohash').startsWithAnyOf(cells)`.
+3. For each candidate: distance (Turf), bearing, relative angle `rel = bearing − heading` normalised to −180..180.
+4. Keep those with `distance ≤ lookahead` and, in driving mode, `|rel| ≤ 100°` (ahead or beside, not behind).
+
+### 5.3 Direction phrasing
+
+| rel angle | Phrase |
+|-----------|--------|
+| −20..20 | "straight ahead" |
+| 20..70 | "ahead on your right" |
+| 70..110 | "on your right" |
+| −70..−20 | "ahead on your left" |
+| −110..−70 | "on your left" |
+
+Distance rounded: ≥ 2 km to nearest 0.5 km, < 2 km to nearest 100 m, < 300 m say "right here".
+
+### 5.4 Announcement policy
+
+- Each place is announced at most once per trip (persisted in `announcedLog` with timestamp).
+- Priority queue sorted by score, then distance. Only one utterance at a time; a 20 s cooldown between utterances in driving mode so the guide never talks over itself.
+- If **3 or more** candidates are within 1 km of each other: do not announce them individually. Say "Several places coming up on your left: a fort, two temples and a museum. Tap to choose." and show the **cluster picker** (big buttons, sorted by score). Clustering uses simple distance grouping (DBSCAN-lite with 800 m epsilon).
+- When mode switches to Stopped, open the **Nearby** screen automatically with every place inside the radius, grouped by category, each with a "Play guide" button.
+- A place passed without being announced (because of cooldown) is dropped once `rel` goes behind the user.
+
+### 5.5 Voice
+
+- `speechSynthesis.speak(new SpeechSynthesisUtterance(text))` with `lang` and a user-chosen voice from `getVoices()`.
+- Utterance text is `"{direction}, {distance}: {name}. {famousFor}"` in driving mode, `teaser` in walking mode, `script` on demand.
+- iOS requires the first `speak()` to happen inside a user gesture; the "Start guide" button satisfies this and then keeps the synthesis session alive.
+- Audio ducking: nothing to do; the OS handles mixing with music or navigation.
+
+### 5.6 Keeping the app alive
+
+- Screen Wake Lock API while a guide session is active, with a dark high-contrast "driving mode" screen showing the next place card in large text.
+- Honest limitation: a PWA on iOS stops receiving GPS when the screen locks or the app goes to background. On Android Chrome it degrades too. The app must tell the user to keep it in the foreground, or offer a "dashboard mode" with the screen on. A native wrapper (Capacitor) is the path to true background operation and is listed as a later phase.
+
+---
+
+## 6. Offline strategy (PWA)
+
+| Asset | Strategy |
+|-------|----------|
+| App shell (HTML, JS, CSS, fonts, icons) | Precache at install via Serwist manifest; `skipWaiting` + user-visible "Update available" toast |
+| Place data | IndexedDB via Dexie, written by the download flow, never by the service worker |
+| Place images | `CacheFirst` runtime route for `upload.wikimedia.org` thumbs, max 2,000 entries, 60 days |
+| Map tiles (PMTiles) | Range requests cached per region through a dedicated cache; cleared when a pack is deleted |
+| API calls | `NetworkOnly` for pack building; `StaleWhileRevalidate` for place detail refresh |
+| Downloads | Background Fetch API where supported (Android Chrome) for large packs; fallback to chunked `fetch` with resume state stored in IndexedDB |
+| Storage budget | Request `navigator.storage.persist()`; show used and available space with `estimate()`; warn above 80% |
+
+Manifest: `display: standalone`, `orientation: any`, theme colour, maskable icons, shortcuts ("Start guide", "Nearby"). Install prompt captured with `beforeinstallprompt` and surfaced as an "Add to home screen" button; iOS gets a how-to sheet.
+
+---
+
+## 7. Screens
+
+1. **Home** — Start guide (large), last trip, downloaded packs summary, storage meter.
+2. **Download** — Tabs: Region (map with state and district search) / Trip (origin and destination) / City walk. Shows estimated size and places count before confirming. Progress with pause and resume.
+3. **Guide (live)** — Fullscreen, dark, large type. Shows mode badge, current speed, next announcement card (name, distance, direction arrow, famous for), mute toggle, "Repeat", "Tell me more" button. Cluster picker slides up when needed.
+4. **Nearby** — List grouped by category with distance and direction, filters, "Play guide" per item. Opens automatically when stopped.
+5. **Place detail** — Hero image carousel, "Famous for", facts grid, practical info, full narration with play button, nearby places, visited and saved toggles, source attribution (required by Wikipedia CC BY-SA and OSM ODbL).
+6. **Trips** — Past trips with announced and visited places on a map.
+7. **Settings** — Language, voice, verbosity (brief or detailed), announce categories, units, lookahead distance, clear cache.
+
+---
+
+## 8. Project structure
+
+```
+travel-buddy/
+├── app/
+│   ├── (shell)/layout.tsx          # manifest link, theme, install prompt
+│   ├── page.tsx                    # Home
+│   ├── download/page.tsx
+│   ├── guide/page.tsx
+│   ├── nearby/page.tsx
+│   ├── place/[id]/page.tsx
+│   ├── trips/page.tsx
+│   ├── settings/page.tsx
+│   ├── sw.ts                       # Serwist service worker
+│   └── api/
+│       ├── packs/region/route.ts
+│       ├── packs/corridor/route.ts
+│       └── place/[id]/route.ts
+├── lib/
+│   ├── engine/                     # pure TS, unit tested
+│   │   ├── mode.ts                 # speed → mode with hysteresis
+│   │   ├── geo.ts                  # distance, bearing, relative angle, geohash cover
+│   │   ├── candidates.ts           # lookahead query + filtering
+│   │   ├── cluster.ts              # grouping nearby places
+│   │   ├── announcer.ts            # policy, queue, cooldown, once-per-trip
+│   │   └── phrase.ts               # direction and distance wording, i18n
+│   ├── db/
+│   │   ├── schema.ts               # Dexie tables: places, packs, trips, announcedLog, settings
+│   │   └── queries.ts
+│   ├── voice/tts.ts
+│   ├── download/                   # manifest fetch, chunked resume, tile caching
+│   └── map/                        # MapLibre setup, PMTiles protocol
+├── server/
+│   ├── sources/overpass.ts
+│   ├── sources/wikidata.ts
+│   ├── sources/wikipedia.ts
+│   ├── pipeline/score.ts
+│   ├── pipeline/famousFor.ts       # template + optional Claude polish
+│   ├── pipeline/buildPack.ts
+│   └── db/                         # Drizzle schema for cached packs and places
+├── components/                     # UI
+├── public/manifest.json, icons/
+└── tests/                          # Vitest (engine), Playwright (offline, install)
+```
+
+---
+
+## 9. Delivery phases
+
+| Phase | Duration | Deliverable | Done when |
+|-------|----------|-------------|-----------|
+| 0. Setup | 2 to 3 days | Next.js + TS + Tailwind + Serwist + Dexie + Zustand scaffold, CI, lint, manifest, icons | App installs on Android and iOS, passes Lighthouse PWA audit |
+| 1. Guide engine | 1 week | `lib/engine/*` with full unit tests, fed by a GPS simulator (replay a GPX file) and a hand-written sample pack of 50 places | Simulated drive produces correct left/right/ahead announcements in the console |
+| 2. Voice + live screen | 4 to 5 days | TTS, driving-mode screen, mode badge, wake lock, start/stop session, once-per-trip log | Real drive test with the sample pack announces places correctly |
+| 3. Pack builder | 1.5 weeks | Overpass + Wikidata + Wikipedia fetchers, scoring, template "famous for", region and corridor routes, server cache | Can build a pack for one Indian state and one 300 km highway corridor |
+| 4. Download + offline | 1 week | Download screen, chunked resume, IndexedDB import, image caching, storage meter, airplane-mode test | Full guide run with network disabled |
+| 5. Nearby + cluster picker + detail | 1 week | Stopped-mode list, cluster sheet, place detail with narration script | Tap-to-hear flow works for a city centre |
+| 6. Map | 4 to 5 days | MapLibre + PMTiles per pack, place markers, trip trace | Map renders offline for a downloaded region |
+| 7. LLM polish + languages | 1 week | Batch summarisation job, structured outputs, Hindi and one regional language, voice selection | "Famous for" reads naturally; narration in two languages |
+| 8. Polish + launch | 1 week | Trips history, settings, attribution screens, error states, analytics-free telemetry toggle, Playwright offline suite, deploy | Public URL, installable, documented |
+
+Total: roughly 8 to 9 weeks for one developer. Phases 1 and 3 can run in parallel with two people.
+
+---
+
+## 10. Risks and mitigations
+
+| Risk | Impact | Mitigation |
+|------|--------|-----------|
+| iOS suspends PWA geolocation and audio in background | Guide goes silent when the screen locks | Wake lock + dashboard mode; clear onboarding message; Capacitor wrapper in a later phase |
+| Overpass and Wikidata rate limits | Pack builds fail or are slow | Server-side cache of built packs; build popular regions ahead of time; queue with backoff; self-host Overpass later if volume grows |
+| Sparse or noisy OSM data in rural areas | Missed or misnamed places | Merge Wikidata entities with coordinates that have no OSM node; show source and "report issue" |
+| GPS heading unreliable below ~10 km/h | Wrong left/right in walking mode | Use device compass when slow; soften phrasing to "nearby" when heading confidence is low |
+| Battery drain with high-accuracy GPS and screen on | User turns it off | Adaptive polling interval by speed; dim driving screen; show battery tip |
+| TTS voice quality varies by device and language | Poor experience in regional languages | Let the user pick from installed voices; offer pre-rendered audio for top 500 places per pack as a later option |
+| Licensing | Legal | Attribution screen for OSM (ODbL), Wikipedia (CC BY-SA), Wikidata (CC0), Commons per-image licence stored with the URL |
+
+---
+
+## 11. Decisions already made
+
+- **No turn-by-turn navigation.** Travel Buddy complements the user's map app.
+- **All network-dependent processing happens at pack build time on the server.** The phone never needs the network during a guide session.
+- **Web Speech API over stored audio.** Keeps packs small and works offline on both platforms.
+- **Template "famous for" first, LLM polish second.** The app is useful even if the LLM step is skipped or budget-limited.
+- **Geohash in IndexedDB instead of a spatial library.** Simple, fast enough for tens of thousands of places, no WASM dependency.
+
+## 12. Open questions for you
+
+1. Which regions first? Starting with one Indian state and one highway corridor keeps phase 3 realistic.
+2. Languages for v1 narration: English plus Hindi, or also a regional language?
+3. Do you want the LLM polish step from day one, or ship the template version first and add it in phase 7?
+4. Hosting preference: Vercel plus Neon Postgres, or self-hosted?
