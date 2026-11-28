@@ -12,6 +12,8 @@ import { useSettings } from "@/lib/db/hooks";
 import { unionBbox } from "@/lib/map/geojson";
 import { useMapStore } from "@/lib/map/map-store";
 import { useLocation } from "@/lib/place/use-location";
+import { pathBbox } from "@/lib/trips/trips";
+import { useTrip } from "@/lib/trips/use-trips";
 
 export default function MapPage() {
   const places = useLiveQuery(() => db.places.toArray(), []);
@@ -26,7 +28,12 @@ export default function MapPage() {
   const [selectedId, setSelectedId] = useState<string | null>(focus?.placeId ?? null);
   const [recentre, setRecentre] = useState<{ center: [number, number]; zoom: number } | null>(null);
 
-  const fit = useMemo(() => unionBbox((packs ?? []).map((p) => p.bbox)), [packs]);
+  // A trip focus frames the route instead of the packs and draws the path.
+  const trip = useTrip(focus?.tripId ?? null);
+  const packsFit = useMemo(() => unionBbox((packs ?? []).map((p) => p.bbox)), [packs]);
+  const tripFit = useMemo(() => (trip ? pathBbox(trip.trip.path) : null), [trip]);
+  const fit = focus?.tripId ? tripFit : packsFit;
+  const cameraFocus = focus?.tripId ? null : focus;
   const selected = useMemo(() => places?.find((p) => p.id === selectedId) ?? null, [places, selectedId]);
   const onSelect = useCallback((id: string | null) => setSelectedId(id), []);
 
@@ -51,8 +58,9 @@ export default function MapPage() {
             places={places ?? []}
             position={position}
             radiusM={radiusM}
+            path={trip?.trip.path ?? null}
             fit={fit}
-            focus={recentre ?? focus}
+            focus={recentre ?? cameraFocus}
             selectedId={selectedId}
             onSelectPlace={onSelect}
           />

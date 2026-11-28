@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { PageHeader } from "@/components/page-header";
 import { PackList } from "@/components/download/pack-list";
 import { SavedCard } from "@/components/place/saved-card";
+import { LastTripCard } from "@/components/trips/last-trip-card";
 
 export default function Home() {
   return (
@@ -31,12 +32,7 @@ export default function Home() {
           </CardContent>
         </Card>
         <SavedCard />
-        <Card>
-          <CardHeader>
-            <CardTitle>Last trip</CardTitle>
-            <CardDescription>Your trips will appear here once the guide has run.</CardDescription>
-          </CardHeader>
-        </Card>
+        <LastTripCard />
       </div>
     </main>
   );
