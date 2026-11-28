@@ -24,6 +24,7 @@ export default function manifest(): MetadataRoute.Manifest {
     shortcuts: [
       { name: "Start guide", url: "/guide", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
       { name: "Nearby", url: "/nearby", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "Map", url: "/map", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
     ],
   };
 }

@@ -58,7 +58,7 @@ test.describe("PWA shell", () => {
   test("tab bar reaches every tab and targets are thumb-sized", async ({ page }) => {
     await page.goto("/");
     const nav = page.getByRole("navigation", { name: "Main" });
-    for (const name of ["Download", "Nearby", "Settings", "Home"]) {
+    for (const name of ["Download", "Nearby", "Map", "Settings", "Home"]) {
       const link = nav.getByRole("link", { name, exact: true });
       const box = await link.boundingBox();
       expect(box?.height ?? 0).toBeGreaterThanOrEqual(64);

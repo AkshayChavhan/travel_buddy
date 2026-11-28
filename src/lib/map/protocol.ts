@@ -10,10 +10,23 @@ const TEMPLATE_KV_KEY = "map:tileTemplate";
 
 type Fetch = typeof fetch;
 
+// The first tiles of a map are requested in parallel; one TileJSON fetch
+// serves all of them instead of one each.
+let inflight: Promise<string | null> | null = null;
+
 /** The XYZ template from the TileJSON, remembered in `kv` so it is known offline. */
 export async function getTileTemplate(db: TravelBuddyDB, fetchFn: Fetch = fetch, tileJsonUrl = TILEJSON_URL): Promise<string | null> {
   const cached = await db.kv.get(TEMPLATE_KV_KEY);
   if (cached) return cached.value as string;
+  if (!inflight) {
+    inflight = fetchTemplate(db, fetchFn, tileJsonUrl).finally(() => {
+      inflight = null;
+    });
+  }
+  return inflight;
+}
+
+async function fetchTemplate(db: TravelBuddyDB, fetchFn: Fetch, tileJsonUrl: string): Promise<string | null> {
   try {
     const res = await fetchFn(tileJsonUrl);
     if (!res.ok) return null;
