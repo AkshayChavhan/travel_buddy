@@ -6,7 +6,12 @@ Status values: `Open`, `Resolved`.
 
 | # | Added | Topic | What is needed | Why | How to resolve | Done meanwhile | Status / follow-up |
 |---|-------|-------|----------------|-----|----------------|----------------|--------------------|
-| | | | | | | | |
+| 1 | 2026-11-28 | 10_accounts_billing | Decide: is ₹50 inclusive of 18% GST (net ₹42.37) or ₹50 + GST (₹59 charged)? | Sets the Razorpay plan amount and what the price label says | Reply with "inclusive" or "plus GST" | Plan assumes ₹50 inclusive until told otherwise | Open |
+| 2 | 2026-11-28 | 10_accounts_billing | Razorpay account: sign up, complete KYC, add payout bank account | Needed to charge real money; test mode works without it | Create at razorpay.com with business details; share nothing here, just put keys in `.env` as `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | Development uses Razorpay test-mode keys from `.env.example` placeholders | Open |
+| 3 | 2026-11-28 | 10_accounts_billing | Google OAuth client ID and secret for sign-in | Google login button | Google Cloud Console → Credentials → OAuth client (Web); put in `.env` as `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Email magic link works without it; Google button hidden when unset | Open |
+| 4 | 2026-11-28 | 10_accounts_billing | Email sending for magic links (Resend or similar, free tier) | Login by email link | Create account, put `AUTH_RESEND_KEY` in `.env` | In dev the magic link is printed to the server console | Open |
+| 5 | 2026-11-28 | 10_accounts_billing | Public Terms, Privacy and Refund policy pages (text) | Razorpay activation requires them; users need them | Approve the drafts Claude writes in topic 10, or supply your own | Drafts will be written as placeholders marked "DRAFT" | Open |
+| 6 | 2026-11-28 | 10_accounts_billing | Postgres database (Neon free tier) | Users and subscriptions need a server database | Create at neon.tech, put connection string in `.env` as `DATABASE_URL` | Local dev uses SQLite via Drizzle so nothing blocks | Open |
 
 ## How to resolve an environment variable
 
