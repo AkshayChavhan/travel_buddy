@@ -67,7 +67,13 @@ Plan changes requested after review, before code starts.
 
 ## 07_download_offline (PLAN Phase 4)
 
-Headline: download screen, chunked resume, IndexedDB import, image cache, storage meter, airplane-mode test. Split when started.
+| # | Sub-task | Status | Learning doc |
+|---|----------|--------|--------------|
+| 7.1 | Pack download client: manifest, chunked fetch with resume, import into IndexedDB, progress; tested with the real pack fixture | Done | [01_pack_download_client.md](../learning/07_download_offline/01_pack_download_client.md) |
+| 7.2 | Download screen: popular packs, region presets, trip (geocoded origin/destination), city; request a build and download | Done | [02_download_screen.md](../learning/07_download_offline/02_download_screen.md) |
+| 7.3 | Downloaded packs management: progress, pause/resume, delete, storage meter, persistent storage; Home packs card | Done | [03_pack_management.md](../learning/07_download_offline/03_pack_management.md) |
+| 7.4 | Image caching: service worker runtime cache for Wikimedia images, warm the cache for top places on download | Done | [04_image_cache.md](../learning/07_download_offline/04_image_cache.md) |
+| 7.5 | Airplane-mode end-to-end test: seed the real pack, download it, go offline, check shell, pack, photos and the demo drive | Done | [05_offline_e2e.md](../learning/07_download_offline/05_offline_e2e.md) |
 
 ## 08_nearby_cluster_detail (PLAN Phase 5)
 
@@ -88,5 +94,7 @@ Follow-up from 6.6: replace per-title Wikipedia REST calls with batched MediaWik
 Headline: batch summarisation with structured outputs, Hindi and one regional language, voice selection. Split when started.
 
 ## 12_polish_launch (PLAN Phase 9)
+
+Known issue from 7.5: offline, a never-visited prerendered page (e.g. /trips) sometimes loads and then Next's router rewrites the URL to / and reloads after its link prefetches fail; `experimental.useOffline` is enabled but does not fully prevent it. Investigate (Next 16 router recovery, Serwist RSC caching) before launch.
 
 Headline: trips history, settings, attribution, Playwright offline suite, deploy. Split when started.

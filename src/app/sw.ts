@@ -2,7 +2,7 @@
 /// <reference lib="webworker" />
 import { defaultCache } from "@serwist/next/worker";
 import type { PrecacheEntry, SerwistGlobalConfig } from "serwist";
-import { Serwist } from "serwist";
+import { CacheableResponsePlugin, CacheFirst, ExpirationPlugin, Serwist } from "serwist";
 
 // `serwist build` replaces self.__SW_MANIFEST with the list of files to
 // precache (the app shell: JS, CSS, prerendered pages, icons).
@@ -20,10 +20,21 @@ const serwist = new Serwist({
   skipWaiting: true,
   clientsClaim: true,
   navigationPreload: true,
-  // Next.js-aware runtime rules: static assets cache-first, pages and RSC
-  // payloads network-first with cache fallback. Place data lives in
-  // IndexedDB, not here; Wikimedia image caching is added in topic 07.
-  runtimeCaching: defaultCache,
+  // Place photos come from Wikimedia (thumbnails via upload.wikimedia.org or
+  // commons Special:FilePath). Cache-first for 60 days, at most 2 000 files:
+  // once seen, a photo shows offline. Place data itself lives in IndexedDB.
+  // Then the Next.js-aware defaults: static assets cache-first, pages and
+  // RSC payloads network-first with cache fallback.
+  runtimeCaching: [
+    {
+      matcher: ({ url }) => url.hostname === "upload.wikimedia.org" || (url.hostname === "commons.wikimedia.org" && url.pathname.includes("Special:FilePath")),
+      handler: new CacheFirst({
+        cacheName: "wikimedia-images",
+        plugins: [new CacheableResponsePlugin({ statuses: [0, 200] }), new ExpirationPlugin({ maxEntries: 2_000, maxAgeSeconds: 60 * 24 * 60 * 60, maxAgeFrom: "last-used" })],
+      }),
+    },
+    ...defaultCache,
+  ],
   fallbacks: {
     entries: [
       {

@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: import.meta.dirname,
   cacheComponents: true,
   partialPrefetching: true,
+  // Offline-first app: a failed navigation/RSC fetch waits for the network
+  // instead of erroring (and, as seen in e2e, bouncing the user to Home).
+  experimental: { useOffline: true },
   turbopack: {
     rules: {
       "*.css": {

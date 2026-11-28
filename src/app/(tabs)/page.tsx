@@ -3,6 +3,7 @@ import { Compass } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/page-header";
+import { PackList } from "@/components/download/pack-list";
 
 export default function Home() {
   return (
@@ -18,11 +19,12 @@ export default function Home() {
         <Card>
           <CardHeader>
             <CardTitle>Downloaded packs</CardTitle>
-            <CardDescription>None yet. Download a region or a route before your trip.</CardDescription>
+            <CardDescription>Everything saved on this phone for offline use.</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="flex flex-col gap-3">
+            <PackList compact />
             <Button render={<Link href="/download" />} variant="outline" size="lg">
-              Go to Download
+              Download more
             </Button>
           </CardContent>
         </Card>

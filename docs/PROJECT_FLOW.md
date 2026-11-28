@@ -42,7 +42,7 @@ Two loops run in this project: how **work** moves (the task loop) and how **data
 
 ## 2. Runtime data flow (how data moves through the app)
 
-Engine (topic 04), voice, session and guide screen (topic 05) and the server pack builder (topic 06) are built; the phone-side download arrives in topic 07. Flow from [../PLAN.md](../PLAN.md), with what exists marked ✔:
+Engine (04), voice and guide screen (05), server pack builder (06) and phone-side download with offline photos (07) are built. Remaining: Nearby and place detail (08), map (09), accounts and billing (10), LLM polish (11), launch (12). Flow from [../PLAN.md](../PLAN.md), with what exists marked ✔:
 
 ```
 Online, before the trip
@@ -50,8 +50,8 @@ Online, before the trip
      ✔ requestKey → reuse if < 30 days  else  ✔ (corridor) OSRM route → 15 km buffer
      ✔ tile → Overpass + Wikidata box (+ class resolution) → entities + labels → Wikipedia (2 at a time, 429 retries)
      ✔ merge → category, score, template narration (en/hi/mr) → chunks of 500 → packs + pack_chunks (Postgres)
-                            ──▶ phone downloads ✔ GET manifest + ✔ GET chunks (topic 07 does the download)
-                            ──▶ IndexedDB + Cache Storage (topic 07)
+                            ──▶ ✔ phone: GET manifest → GET chunks (500 places each, resumable per chunk)
+                            ──▶ ✔ IndexedDB (places, packs) + ✔ photo warming into the worker's wikimedia-images cache
 
 Offline, during the trip
   ✔ GeoSource (watchPosition | replay | manual) ──▶ ✔ GuideSession.onFix
