@@ -16,6 +16,7 @@ import type { GeoHit } from "@/lib/download/geocode";
 import { requestAndDownload, start, type BuildRequest } from "@/lib/download/manager";
 import { estimatePlaces, REGION_PRESETS } from "@/lib/download/regions";
 import { requestPersistence } from "@/lib/download/storage";
+import { useGate } from "@/lib/account/gate";
 
 type Busy = { key: string; stage: "building" | "downloading" } | null;
 
@@ -24,6 +25,7 @@ export default function DownloadPage() {
   const languages = settings.language === "en" ? ["en"] : ["en", settings.language];
   const [popular, setPopular] = useState<PackManifest[] | null>(null);
   const [busy, setBusy] = useState<Busy>(null);
+  const gate = useGate();
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -37,6 +39,7 @@ export default function DownloadPage() {
     });
 
   const run = async (key: string, fn: () => Promise<void>) => {
+    if (!gate.require("/download")) return; // sign in, or an active trial/plan (PLAN 6A.1)
     setError(null);
     setBusy({ key, stage: "building" });
     try {

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
-import { gotoOffline } from "./helpers";
+import { gotoOffline, signInByEmail } from "./helpers";
 
 // The map (topic 09): tiles stored with the pack, map ready offline.
 const { manifest, places } = JSON.parse(readFileSync(new URL("../fixtures/packs/pune-khandala.json", import.meta.url), "utf8")) as {
@@ -16,7 +16,7 @@ test.describe("map", () => {
   test.setTimeout(180_000);
 
   test("stores tiles with the pack and renders offline", async ({ page, context }) => {
-    await page.goto("/download");
+    await signInByEmail(page, "/download"); // downloads are gated since topic 10
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.getByRole("tab", { name: "Popular" }).click();
     await page.locator("[data-slot=card]").filter({ hasText: manifest.name }).getByRole("button", { name: "Download", exact: true }).click();

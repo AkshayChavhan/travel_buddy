@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { signInByEmail } from "./helpers";
 
 // The tap-to-hear flow (topic 08) on the real Pune–Khandala pack with a
 // mocked GPS fix. No request mocking: the service worker stays in play.
@@ -10,7 +11,7 @@ const { manifest, places } = JSON.parse(readFileSync(new URL("../fixtures/packs/
 const karla = places.find((p) => p.name === "Karla Caves")!;
 
 async function downloadPack(page: Page) {
-  await page.goto("/download");
+  await signInByEmail(page, "/download"); // downloads are gated since topic 10
   await page.getByRole("tab", { name: "Popular" }).click();
   await page.locator("[data-slot=card]").filter({ hasText: manifest.name }).getByRole("button", { name: "Download", exact: true }).click();
   await expect(page.locator("section").filter({ hasText: manifest.name })).toContainText(`${manifest.placeCount} places`, { timeout: 30_000 });

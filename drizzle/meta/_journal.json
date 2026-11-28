@@ -8,6 +8,27 @@
       "when": 1795855955767,
       "tag": "0000_packs",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795876161927,
+      "tag": "0001_users",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795884077384,
+      "tag": "0002_subscriptions",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795884417289,
+      "tag": "0003_webhook_events",
+      "breakpoints": true
     }
   ]
 }

@@ -11,9 +11,11 @@ import { useSettings } from "@/lib/db/hooks";
 import { useGuideSession } from "@/lib/guide/use-session";
 import { useGuideStore } from "@/lib/store/guide-store";
 import { demoGeoSource, loadDemoPack } from "@/lib/demo/demo-drive";
+import { useGate } from "@/lib/account/gate";
 
 export default function GuidePage() {
   const g = useGuideSession();
+  const gate = useGate();
   const { settings } = useSettings();
   const speedKmh = g.estimate?.speedMps != null ? Math.round(g.estimate.speedMps * 3.6) : null;
   const next = g.candidates.find((c) => c.place.id !== g.current?.placeId && c.place.id !== g.last?.placeId) ?? null;
@@ -38,7 +40,7 @@ export default function GuidePage() {
           {g.error ? <p role="alert" className="rounded-lg bg-destructive/10 px-4 py-3 text-destructive">{g.error}</p> : null}
         </div>
         <div className="flex flex-col gap-3">
-          <Button size="xl" className="w-full text-xl" onClick={() => void g.start()} disabled={g.session === "starting"}>
+          <Button size="xl" className="w-full text-xl" onClick={() => gate.require("/guide") && void g.start()} disabled={g.session === "starting"}>
             <LocateFixed aria-hidden /> {g.session === "starting" ? "Starting…" : "Start guide"}
           </Button>
           <Button size="lg" variant="ghost" className="w-full" onClick={() => void startDemo()} disabled={g.session === "starting"}>

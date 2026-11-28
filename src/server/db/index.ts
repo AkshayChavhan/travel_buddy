@@ -19,7 +19,12 @@ const MIGRATIONS = path.join(process.cwd(), "drizzle");
 let instance: Promise<Db> | null = null;
 
 export function getDb(): Promise<Db> {
-  if (!instance) instance = open();
+  if (!instance) {
+    instance = open().catch((e) => {
+      instance = null; // a failed open (locked data dir, bad URL) must not poison every later request
+      throw e;
+    });
+  }
   return instance;
 }
 
@@ -44,7 +49,21 @@ async function openPglite(dataDir: string): Promise<PgliteDb> {
   const client = new PGlite(dataDir);
   const db = drizzlePglite({ client, schema });
   await migratePglite(db, { migrationsFolder: MIGRATIONS });
+  if (dataDir !== "memory://") closeOnExit(client);
   return db;
+}
+
+// An on-disk PGlite killed mid-write loses its write-ahead log and will not
+// open again (seen twice in topic 10). Flush and close on the usual stop
+// signals so Ctrl-C and `kill` leave the files consistent.
+function closeOnExit(client: PGlite) {
+  const stop = (signal: NodeJS.Signals) => {
+    client
+      .close()
+      .catch(() => {})
+      .finally(() => process.kill(process.pid, signal));
+  };
+  for (const sig of ["SIGINT", "SIGTERM"] as const) process.once(sig, stop);
 }
 
 export { schema };
