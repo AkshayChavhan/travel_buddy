@@ -119,10 +119,10 @@ export type WdEntity = {
   heritage: string[];
   inception?: string; // "1100" or "-0100" style year, or a full ISO date when known
   image?: string;
-  style?: string[];
-  religion?: string[];
-  architect?: string[];
-  namedAfter?: string[];
+  style: string[];
+  religion: string[];
+  architect: string[];
+  namedAfter: string[];
   elevationM?: number;
   areaKm2?: number;
   lengthM?: number;

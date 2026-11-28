@@ -61,7 +61,7 @@ Plan changes requested after review, before code starts.
 | 6.1 | Overpass fetcher: query for a bbox, parse elements into raw places; recorded-fixture tests | Done | [01_overpass_fetcher.md](../learning/06_pack_builder/01_overpass_fetcher.md) |
 | 6.2 | Wikidata fetcher: class-filtered box query, batch entities, claims to facts, labels per language, sitelink count | Done | [02_wikidata_fetcher.md](../learning/06_pack_builder/02_wikidata_fetcher.md) |
 | 6.3 | Wikipedia fetcher: summary extract, thumbnail, monthly pageviews, plain-text body | Done | [03_wikipedia_fetcher.md](../learning/06_pack_builder/03_wikipedia_fetcher.md) |
-| 6.4 | Scoring, category mapping, template "famous for", merge into the Place schema | Todo | |
+| 6.4 | Scoring, category mapping, template "famous for", merge into the Place schema | Done | [04_merge_score_template.md](../learning/06_pack_builder/04_merge_score_template.md) |
 | 6.5 | Pack pipeline, server database (Drizzle + Postgres via PGlite locally), region and corridor API routes | Todo | |
 | 6.6 | Build a real pack for the Lonavala corridor, record size and quality, keep it as a fixture | Todo | |
 

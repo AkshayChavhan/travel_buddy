@@ -1,0 +1,100 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { buildPlaces, categoryFor, matchCandidates, namesMatch, score, templateNarration, type MergeInput } from "@/server/pipeline/merge";
+import { parseOverpass, type OverpassResponse } from "@/server/sources/overpass";
+import { parseBoxResponse, parseEntities, type EntitiesResponse, type SparqlResponse } from "@/server/sources/wikidata";
+import { parseSummary } from "@/server/sources/wikipedia";
+
+const read = (d: string, f: string) => JSON.parse(readFileSync(new URL(`../../fixtures/${d}/${f}`, import.meta.url), "utf8"));
+const osm = parseOverpass(read("overpass", "lonavala.json") as OverpassResponse);
+const wdItems = parseBoxResponse(read("wikidata", "box-lonavala.json") as SparqlResponse);
+const entities = Object.fromEntries(parseEntities(read("wikidata", "entities-karla-bhaja.json") as EntitiesResponse).map((e) => [e.qid, e]));
+const labels = Object.fromEntries(Object.entries((read("wikidata", "labels.json") as EntitiesResponse).entities).map(([q, e]) => [q, Object.fromEntries(Object.entries(e.labels ?? {}).map(([l, v]) => [l, v.value]))]));
+const karlaSummary = parseSummary("en", read("wikipedia", "summary-karla.json"))!;
+const input: MergeInput = {
+  packId: "test", osm, wdItems, entities, labels,
+  summaries: { "en:Karla Caves": karlaSummary },
+  views: { "en:Karla Caves": 3300 },
+  extracts: { "en:Karla Caves": read("wikipedia", "extract-karla.json").query.pages[0].extract },
+};
+
+describe("namesMatch", () => {
+  it("ignores type words and script noise", () => {
+    expect(namesMatch("Lohagad Fort", "Lohagad")).toBe(true);
+    expect(namesMatch("Bhaje Caves", "Bhaja Caves")).toBe(false); // different spelling: needs the qid
+    expect(namesMatch("Karla Caves", "Karla Caves")).toBe(true);
+    expect(namesMatch("Tiger Point", "Lion Point")).toBe(false);
+  });
+});
+
+describe("matchCandidates", () => {
+  const cands = matchCandidates(osm, wdItems);
+  it("joins by Wikidata id when OSM has it", () => {
+    const bhaja = cands.find((c) => c.qid === "Q854709")!;
+    expect(bhaja.osm?.osmId).toBe("way/41393392");
+    expect(bhaja.wd?.label).toBe("Bhaja Caves");
+    expect(bhaja.name).toBe("Bhaja Caves"); // Wikidata label wins over OSM's "Bhaje Caves"
+  });
+  it("joins by name and distance when OSM has no id", () => {
+    const lohagad = cands.find((c) => c.qid === "Q6667935")!;
+    expect(lohagad.osm?.name).toBe("Lohagad Fort");
+  });
+  it("folds the two OSM Karla nodes and the Wikidata item into one", () => {
+    expect(cands.filter((c) => /karla/i.test(c.name))).toHaveLength(1);
+    expect(cands.find((c) => c.qid === "Q6372431")!.osm).toBeDefined();
+  });
+  it("keeps Wikidata-only places", () => {
+    expect(cands.find((c) => c.qid === "Q38752")?.name).toBe("Kune Falls");
+  });
+});
+
+describe("categoryFor and score", () => {
+  const cands = matchCandidates(osm, wdItems);
+  it("uses Wikidata classes first, then OSM tags", () => {
+    expect(categoryFor(cands.find((c) => c.qid === "Q6667935")!)).toBe("fort");
+    expect(categoryFor(cands.find((c) => c.osm?.osmId === "node/5350797071")!)).toBe("waterfall");
+    expect(categoryFor(cands.find((c) => c.qid === "Q6372431")!, entities.Q6372431)).toBe("cave");
+  });
+  it("ranks a heritage cave with an article above an unlinked viewpoint", () => {
+    const karla = cands.find((c) => c.qid === "Q6372431")!;
+    const tiger = cands.find((c) => c.osm?.osmId === "node/7251607939")!;
+    const sk = score(karla, "cave", entities.Q6372431, 3300, true, true);
+    const st = score(tiger, "viewpoint", undefined, null, false, false);
+    expect(sk).toBeGreaterThan(60);
+    expect(st).toBeLessThan(20);
+  });
+});
+
+describe("templateNarration", () => {
+  it("builds famous-for from the description and heritage label", () => {
+    const c = matchCandidates(osm, wdItems).find((x) => x.qid === "Q6372431")!;
+    const n = templateNarration(c, "cave", entities.Q6372431, labels, karlaSummary, input.extracts["en:Karla Caves"]);
+    expect(n.famousFor).toBe("Ancient Buddhist caves in India, a Monument of National Importance.");
+    expect(n.teaser.split(". ").length).toBeLessThanOrEqual(3);
+    expect(n.script.length).toBeGreaterThan(n.teaser.length);
+  });
+  it("falls back to the class label without Wikipedia", () => {
+    const c = matchCandidates(osm, wdItems).find((x) => x.qid === "Q38752")!;
+    expect(templateNarration(c, "waterfall", undefined, labels).famousFor).toBe("Waterfall.");
+  });
+});
+
+describe("buildPlaces", () => {
+  const places = buildPlaces(input);
+  it("produces valid, scored, geohashed places sorted by score", () => {
+    expect(places.length).toBeGreaterThan(10);
+    expect(places[0].id).toBe("wd:Q6372431");
+    expect(places[0].geohash).toHaveLength(7);
+    expect(places[0].images[0]).toContain("Karla_caves_Chaitya.jpg");
+    expect(places[0].facts.heritage).toEqual(["Monument of National Importance"]);
+    expect(places[0].localName).toBe("कार्ले की गुफाएँ");
+    expect(places[0].sources).toMatchObject({ wikidata: "Q6372431", osm: expect.stringMatching(/^node\//) });
+    for (let i = 1; i < places.length; i++) expect(places[i - 1].score).toBeGreaterThanOrEqual(places[i].score);
+  });
+  it("gives OSM-only places an osm id and the template text", () => {
+    const tiger = places.find((p) => p.name === "Tiger Point")!;
+    expect(tiger.id).toBe("osm:node7251607939");
+    expect(tiger.category).toBe("viewpoint");
+    expect(tiger.en.famousFor).toBe("Viewpoint.");
+  });
+});
