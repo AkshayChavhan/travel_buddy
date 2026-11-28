@@ -4,7 +4,8 @@ Current state: **no code yet**. This file tracks the system as it actually exist
 
 ## Built
 
-- **Next.js 16.4 app** (App Router, TypeScript, Tailwind 4, Turbopack) under `src/app/`. One static page. Scripts: `dev`, `build`, `start`, `lint`, `typecheck`. (topic 03)
+- **Next.js 16.4 app** (App Router, TypeScript, Tailwind 4, Turbopack, Cache Components) under `src/app/`. Scripts: `dev`, `build`, `start`, `lint`, `typecheck`. (topic 03)
+- **UI layer:** shadcn/ui v4 (Base UI) components in `src/components/ui/`, with `xl` button sizes for driving. Route group `(tabs)` carries the bottom tab bar (Home, Download, Nearby, Settings); `guide`, `login`, `locked` are fullscreen. All planned screens exist as placeholders. (topic 03)
 
 ## Planned (summary of PLAN.md)
 
