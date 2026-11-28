@@ -32,5 +32,7 @@ Open http://localhost:3000. On the Guide screen, **Try a demo drive** replays a 
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript check (run a build first on a fresh clone) |
 | `npm test` | Unit tests with Vitest |
-| `npm run test:e2e` | Playwright end-to-end tests against the production build (`npm run build` first) |
+| `npm run test:e2e` | Playwright end-to-end tests against the production build (`npm run build` first; it seeds the local database and starts the server itself, so stop any server already on port 3000) |
+| `npm run seed:fixture` | Load the recorded Pune–Khandala pack into the local database so the Download screen has a real pack |
+| `npm run pack:build -- …` | Build a pack from live sources (see the header of `scripts/build-pack.ts`) |
 | `npm run icons` | Regenerate PWA icons from the SVG in `scripts/make-icons.mjs` |
