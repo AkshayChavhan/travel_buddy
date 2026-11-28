@@ -56,7 +56,14 @@ Plan changes requested after review, before code starts.
 
 ## 06_pack_builder (PLAN Phase 3)
 
-Headline: Overpass, Wikidata, Wikipedia fetchers, scoring, template "famous for", region and corridor routes, server cache. Split when started.
+| # | Sub-task | Status | Learning doc |
+|---|----------|--------|--------------|
+| 6.1 | Overpass fetcher: query for a bbox, parse elements into raw places; recorded-fixture tests | Done | [01_overpass_fetcher.md](../learning/06_pack_builder/01_overpass_fetcher.md) |
+| 6.2 | Wikidata fetcher: batch entities, claims to facts, labels per language, sitelink count | Todo | |
+| 6.3 | Wikipedia fetcher: summary extract, thumbnail, monthly pageviews | Todo | |
+| 6.4 | Scoring, category mapping, template "famous for", merge into the Place schema | Todo | |
+| 6.5 | Pack pipeline, server database (Drizzle + Postgres via PGlite locally), region and corridor API routes | Todo | |
+| 6.6 | Build a real pack for the Lonavala corridor, record size and quality, keep it as a fixture | Todo | |
 
 ## 07_download_offline (PLAN Phase 4)
 

@@ -1,0 +1,258 @@
+{
+ "version": 0.6,
+ "generator": "Overpass API 0.7.62.11 87bfad18",
+ "osm3s": {
+  "timestamp_osm_base": "2026-05-31T22:37:44Z",
+  "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+ },
+ "elements": [
+  {
+   "type": "node",
+   "id": 810328975,
+   "lat": 18.8296834,
+   "lon": 73.3974108,
+   "tags": {
+    "name": "Rajmachi Fort",
+    "name:mr": "राजमाची किल्ला",
+    "place": "locality",
+    "tourism": "attraction",
+    "wikidata": "Q3635161",
+    "wikimedia_commons": "Category:Rajmachi",
+    "wikipedia": "en:Rajmachi"
+   }
+  },
+  {
+   "type": "node",
+   "id": 1065807980,
+   "lat": 18.7837433,
+   "lon": 73.4703235,
+   "tags": {
+    "historic": "archaeological_site",
+    "name": "Karla Caves",
+    "wikidata": "Q6372431",
+    "wikipedia": "en:Karla Caves"
+   }
+  },
+  {
+   "type": "node",
+   "id": 3222953529,
+   "lat": 18.7854757,
+   "lon": 73.4700831,
+   "tags": {
+    "historic": "ruins",
+    "name": "Karla Caves"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5350797071,
+   "lat": 18.8148709,
+   "lon": 73.4060072,
+   "tags": {
+    "name": "Kataldhaar Waterfall",
+    "waterway": "waterfall"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5358117730,
+   "lat": 18.7730713,
+   "lon": 73.4084797,
+   "tags": {
+    "tourism": "viewpoint"
+   }
+  },
+  {
+   "type": "node",
+   "id": 7251607939,
+   "lat": 18.6958773,
+   "lon": 73.3851987,
+   "tags": {
+    "name": "Tiger Point",
+    "tourism": "viewpoint"
+   }
+  },
+  {
+   "type": "node",
+   "id": 8589563847,
+   "lat": 18.8105037,
+   "lon": 73.3013328,
+   "tags": {
+    "addr:city": "Mahad",
+    "alt_name:mr": "वरदविनायक गणपती",
+    "amenity": "place_of_worship",
+    "denomination": "Ganapatya",
+    "description": "अष्टविनायकांपैकी चौथा गणपती. Fourth temple in Ashtavinayak yatra.",
+    "name": "वरदविनायक अष्टविनायक मंदिर",
+    "name:en": "Varadvinayak Ashtavinayak Temple",
+    "name:mr": "वरदविनायक अष्टविनायक मंदिर",
+    "religion": "hindu",
+    "wikidata": "Q7915401",
+    "wikipedia": "en:Varadvinayak"
+   }
+  },
+  {
+   "type": "node",
+   "id": 9197072318,
+   "lat": 18.7208459,
+   "lon": 73.4889849,
+   "tags": {
+    "historic": "fort",
+    "name": "Visapur Fort",
+    "name:en": "Visapur Fort",
+    "name:mr": "दुर्ग विसापूर"
+   }
+  },
+  {
+   "type": "node",
+   "id": 9197072319,
+   "lat": 18.7098725,
+   "lon": 73.4759959,
+   "tags": {
+    "historic": "fort",
+    "name": "Lohagad Fort"
+   }
+  },
+  {
+   "type": "node",
+   "id": 12752224219,
+   "lat": 18.6232139,
+   "lon": 73.3981022,
+   "tags": {
+    "name": "Giant Swings",
+    "name:en": "Giant Swings",
+    "name:mr": "भव्य झोके",
+    "tourism": "attraction"
+   }
+  },
+  {
+   "type": "node",
+   "id": 13649044841,
+   "lat": 18.83819,
+   "lon": 73.4226184,
+   "tags": {
+    "name": "Network Point (Jio)",
+    "tourism": "viewpoint"
+   }
+  },
+  {
+   "type": "way",
+   "id": 41393392,
+   "center": {
+    "lat": 18.7289762,
+    "lon": 73.4813257
+   },
+   "tags": {
+    "area": "yes",
+    "name": "Bhaje Caves",
+    "name:en": "Bhaje Caves",
+    "name:mr": "भाजे लेणी",
+    "tourism": "attraction",
+    "wikidata": "Q854709",
+    "wikimedia_commons": "Category:Bhaja Caves",
+    "wikipedia": "en:Bhaja Caves"
+   }
+  },
+  {
+   "type": "way",
+   "id": 83510498,
+   "center": {
+    "lat": 18.6318638,
+    "lon": 73.5126161
+   },
+   "tags": {
+    "alt_name": "Vitandgad Fort",
+    "area": "yes",
+    "historic": "fort",
+    "name": "Tikona Fort",
+    "wikidata": "Q3633183",
+    "wikimedia_commons": "Category:Tikona",
+    "wikipedia": "en:Tikona"
+   }
+  },
+  {
+   "type": "way",
+   "id": 194706373,
+   "center": {
+    "lat": 18.7803112,
+    "lon": 73.3898994
+   },
+   "tags": {
+    "name": "Della Adventure",
+    "name:mr": "डेला एडवेंचर",
+    "tourism": "theme_park",
+    "website": "https://www.dellaadventure.com/",
+    "wikidata": "Q111913412",
+    "wikipedia": "en:Della Adventure Park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 626026552,
+   "center": {
+    "lat": 18.839401,
+    "lon": 73.384434
+   },
+   "tags": {
+    "historic": "archaeological_site",
+    "name": "Kondana Caves",
+    "wikidata": "Q15040927",
+    "wikimedia_commons": "Category:Kondana Caves",
+    "wikipedia": "en:Kondana Caves"
+   }
+  },
+  {
+   "type": "way",
+   "id": 958591197,
+   "center": {
+    "lat": 18.7225482,
+    "lon": 73.396111
+   },
+   "tags": {
+    "name": "Bhushi Dam",
+    "name:en": "Bhushi Dam",
+    "name:mr": "भुशी धरण",
+    "tourism": "attraction",
+    "waterway": "dam"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 1894403,
+   "center": {
+    "lat": 18.6593913,
+    "lon": 73.45093
+   },
+   "tags": {
+    "alt_name": "Pavna lake",
+    "name": "Pavana Lake",
+    "natural": "water",
+    "source:position": "Bing Imagery 2011",
+    "source:tracer": "scanaerial",
+    "source:zoomlevel": "16",
+    "type": "multipolygon",
+    "water": "reservoir",
+    "wikidata": "Q65091247"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 10567786,
+   "center": {
+    "lat": 18.7071412,
+    "lon": 73.4777272
+   },
+   "tags": {
+    "building": "yes",
+    "historic": "ruins",
+    "name": "लोहगड",
+    "name:en": "Lohgad",
+    "name:mr": "लोहगड",
+    "ruins": "yes",
+    "source": "GPS",
+    "type": "multipolygon"
+   }
+  }
+ ],
+ "_note": "Recorded from overpass.private.coffee on 2026-11-28 for bbox 18.60,73.30,18.85,73.65 and trimmed to 18 elements for tests."
+}
