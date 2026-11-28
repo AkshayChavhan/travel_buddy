@@ -1,0 +1,72 @@
+import type { RawFix } from "@/lib/engine/tracker";
+
+// Where fixes come from. The browser's watchPosition in real use; a replayed
+// list of fixes for tests and the desktop demo. Both have the same shape so
+// the session controller cannot tell them apart.
+
+export type GeoSource = {
+  start: (onFix: (fix: RawFix) => void, onError: (message: string) => void) => () => void; // returns stop()
+};
+
+export function browserGeoSource(): GeoSource {
+  return {
+    start(onFix, onError) {
+      if (typeof navigator === "undefined" || !navigator.geolocation) {
+        onError("This device has no location service.");
+        return () => {};
+      }
+      const id = navigator.geolocation.watchPosition(
+        (p) =>
+          onFix({
+            lat: p.coords.latitude,
+            lng: p.coords.longitude,
+            accuracyM: p.coords.accuracy,
+            speedMps: p.coords.speed,
+            headingDeg: p.coords.heading !== null && !Number.isNaN(p.coords.heading) ? p.coords.heading : null,
+            at: p.timestamp,
+          }),
+        (e) => onError(e.code === e.PERMISSION_DENIED ? "Location permission was denied." : e.message),
+        { enableHighAccuracy: true, maximumAge: 1_000, timeout: 15_000 },
+      );
+      return () => navigator.geolocation.clearWatch(id);
+    },
+  };
+}
+
+/** Emits pre-computed fixes on a timer, `speedup` times faster than real time. */
+export function replayGeoSource(fixes: RawFix[], speedup = 1): GeoSource {
+  return {
+    start(onFix) {
+      let i = 0;
+      let timer: ReturnType<typeof setTimeout> | null = null;
+      const base = Date.now();
+      const t0 = fixes[0]?.at ?? 0;
+      const tickNext = () => {
+        if (i >= fixes.length) return;
+        const f = fixes[i++];
+        // Re-stamp so the engine's clock matches wall time at the chosen speed-up.
+        onFix({ ...f, at: base + (f.at - t0) / speedup });
+        if (i < fixes.length) timer = setTimeout(tickNext, (fixes[i].at - f.at) / speedup);
+      };
+      tickNext();
+      return () => {
+        if (timer) clearTimeout(timer);
+        i = fixes.length;
+      };
+    },
+  };
+}
+
+/** A source the test drives by hand. */
+export function manualGeoSource() {
+  let handler: ((fix: RawFix) => void) | null = null;
+  const source: GeoSource = {
+    start(onFix) {
+      handler = onFix;
+      return () => {
+        handler = null;
+      };
+    },
+  };
+  return { source, emit: (fix: RawFix) => handler?.(fix), get active() { return handler !== null; } };
+}
