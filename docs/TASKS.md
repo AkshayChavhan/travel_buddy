@@ -41,7 +41,7 @@ Plan changes requested after review, before code starts.
 | 4.2 | Position smoothing and travel-mode detection with hysteresis | Done | [02_mode_detection_and_tracker.md](../learning/04_guide_engine/02_mode_detection_and_tracker.md) |
 | 4.3 | Candidate lookup and direction/distance phrasing | Done | [03_candidates_and_phrasing.md](../learning/04_guide_engine/03_candidates_and_phrasing.md) |
 | 4.4 | Clustering of nearby places | Done | [04_clustering.md](../learning/04_guide_engine/04_clustering.md) |
-| 4.5 | Announcer policy: thresholds, once per trip, cooldown, priority queue | Todo | |
+| 4.5 | Announcer policy: thresholds, once per trip, cooldown, priority queue | Done | [05_announcer_policy.md](../learning/04_guide_engine/05_announcer_policy.md) |
 | 4.6 | GPX replay simulator, sample pack, end-to-end engine test on a simulated drive | Todo | |
 
 ## 05_voice_live_screen (PLAN Phase 2)
