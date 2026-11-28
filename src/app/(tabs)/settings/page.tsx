@@ -1,6 +1,7 @@
 "use client";
 
-import { Volume2 } from "lucide-react";
+import Link from "next/link";
+import { ChevronRight, Volume2 } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -134,6 +135,12 @@ export default function SettingsPage() {
             );
           })}
         </div>
+      </Section>
+
+      <Section title="Account">
+        <Link href="/account" className="flex min-h-12 items-center justify-between rounded-lg bg-secondary px-3 text-base">
+          Trial, subscription and sign-in <ChevronRight aria-hidden className="size-5 text-muted-foreground" />
+        </Link>
       </Section>
     </main>
   );

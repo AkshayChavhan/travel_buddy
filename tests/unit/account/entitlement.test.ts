@@ -38,6 +38,10 @@ describe("computeEntitlement (PLAN 6A.3)", () => {
     const sub = { status: "active", currentPeriodEnd: days(400), cancelAtPeriodEnd: false };
     expect(computeEntitlement(user, sub, days(0)).validUntil).toEqual(days(35));
   });
+  it("an expired subscription locks even inside the original trial window", () => {
+    const sub = { status: "expired", currentPeriodEnd: days(-10), cancelAtPeriodEnd: false };
+    expect(computeEntitlement(user, sub, days(2)).status).toBe("locked");
+  });
   it("a created-but-unpaid subscription leaves the trial in charge", () => {
     expect(computeEntitlement(user, { status: "created", currentPeriodEnd: null, cancelAtPeriodEnd: false }, days(1)).status).toBe("trial");
   });

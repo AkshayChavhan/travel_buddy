@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { auth } from "@/server/auth";
@@ -7,6 +8,13 @@ import { subscriptions } from "@/server/db/schema";
 import { applyWebhookEvent } from "@/server/billing/webhook";
 
 const Body = z.object({ event: z.enum(["activated", "charged", "halted", "cancelled", "expired"]), daysAhead: z.number().int().min(-60).max(400).optional() });
+
+// GET → 200 when the simulator exists, so the Account screen can show its
+// test controls on the server it actually runs on.
+export async function GET() {
+  await connection();
+  return devLinksEnabled() ? Response.json({ enabled: true }) : new Response("Not found", { status: 404 });
+}
 
 // POST { event } → feeds a Razorpay-shaped event for the signed-in user's
 // subscription through the real webhook applier. Dev and tests only

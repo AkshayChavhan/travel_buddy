@@ -111,7 +111,7 @@ Branch `10_accounts_billing`. Goal: sign up before the first download, 10 free d
 | 10.2 | Login screen: Google button (hidden until keys exist) and email magic link (console-printed in dev, Resend when keyed), redirect back to where the user was | Done | [02_login_screen.md](../learning/10_accounts_billing/02_login_screen.md) |
 | 10.3 | Subscription model and entitlement: trial from sign-up, status machine (trial, active, past_due, locked, 3-day grace), `/api/entitlement` JWT signed with a server key, phone-side store and offline check with the public key | Done | [03_entitlement.md](../learning/10_accounts_billing/03_entitlement.md) |
 | 10.4 | Razorpay in test mode: plan and subscription creation, Checkout on the Account screen, webhook route with signature check and idempotent event log, status transitions | Done | [04_razorpay.md](../learning/10_accounts_billing/04_razorpay.md) |
-| 10.5 | Account and Locked screens, trial banner on Home, gates on Start guide and Download, policy page drafts (Terms, Privacy, Refund) | Todo | [05_account_and_gates.md](../learning/10_accounts_billing/05_account_and_gates.md) |
+| 10.5 | Account and Locked screens, trial banner on Home, gates on Start guide and Download, policy page drafts (Terms, Privacy, Refund) | Done | [05_account_and_gates.md](../learning/10_accounts_billing/05_account_and_gates.md) |
 | 10.6 | End-to-end test: sign up by dev link, trial banner, fake Razorpay webhook activates, lock after expiry, offline token check; docs recheck | Todo | [06_billing_e2e.md](../learning/10_accounts_billing/06_billing_e2e.md) |
 
 ## 11_llm_polish_languages (PLAN Phase 8)

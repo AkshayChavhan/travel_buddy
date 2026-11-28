@@ -6,11 +6,13 @@ import { PageHeader } from "@/components/page-header";
 import { PackList } from "@/components/download/pack-list";
 import { SavedCard } from "@/components/place/saved-card";
 import { LastTripCard } from "@/components/trips/last-trip-card";
+import { TrialBanner } from "@/components/account/trial-banner";
 
 export default function Home() {
   return (
     <main className="flex flex-1 flex-col gap-4">
       <PageHeader title="Travel Buddy" subtitle="Your offline guide to what is famous around you." />
+      <TrialBanner />
       <div className="px-4">
         {/* A link styled as a button: keeps the link role (Base UI's Button would
             turn an <a> into role="button"). */}

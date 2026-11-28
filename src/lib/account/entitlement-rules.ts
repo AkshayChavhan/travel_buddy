@@ -27,9 +27,11 @@ export function computeEntitlement(user: { createdAt: Date }, sub: SubscriptionL
   const capped = (d: Date) => (d.getTime() > cap.getTime() ? cap : d);
   const cancelAtPeriodEnd = Boolean(sub?.cancelAtPeriodEnd || sub?.status === "cancelled");
 
-  // A subscription that is live or recently charged: paid until the period
-  // end, plus grace while Razorpay retries a failed charge.
-  if (sub && sub.currentPeriodEnd && ["active", "authenticated", "pending", "halted", "cancelled", "completed"].includes(sub.status)) {
+  // Any subscription that reached a paid period (whatever Razorpay calls it
+  // now: active, halted, cancelled, expired…) decides from here on; the trial
+  // is never reused once money was involved. "created" with no period is a
+  // Checkout that was never completed, so the trial still rules.
+  if (sub && sub.currentPeriodEnd && sub.status !== "created") {
     const periodEnd = sub.currentPeriodEnd;
     const withGrace = sub.status === "cancelled" || sub.status === "completed" ? periodEnd : new Date(periodEnd.getTime() + GRACE_DAYS * DAY_MS);
     if (now.getTime() < withGrace.getTime()) {
