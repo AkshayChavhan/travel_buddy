@@ -20,6 +20,7 @@ Plan changes requested after review, before code starts.
 | # | Sub-task | Status | Learning doc |
 |---|----------|--------|--------------|
 | 2.1 | Add language, speech speed, repeat, pause and stop controls to the plan | Done | [01_voice_controls_and_settings.md](../learning/02_plan_refinement/01_voice_controls_and_settings.md) |
+| 2.2 | Add sign-up/login, 10-day trial and ₹50/month subscription to the plan | Done | [02_accounts_trial_billing.md](../learning/02_plan_refinement/02_accounts_trial_billing.md) |
 
 ## 03_app_scaffold (PLAN Phase 0)
 
@@ -56,10 +57,14 @@ Headline: stopped-mode list, cluster picker, place detail with narration. Split 
 
 Headline: MapLibre + PMTiles per pack, markers, trip trace. Split when started.
 
-## 10_llm_polish_languages (PLAN Phase 7)
+## 10_accounts_billing (PLAN Phase 7)
+
+Headline: Auth.js (Google + magic link), users and subscriptions tables, Razorpay test-mode subscription and webhooks, entitlement JWT with offline check and 3-day grace, Account and Locked screens, trial banners. Split when started.
+
+## 11_llm_polish_languages (PLAN Phase 8)
 
 Headline: batch summarisation with structured outputs, Hindi and one regional language, voice selection. Split when started.
 
-## 11_polish_launch (PLAN Phase 8)
+## 12_polish_launch (PLAN Phase 9)
 
 Headline: trips history, settings, attribution, Playwright offline suite, deploy. Split when started.

@@ -20,6 +20,9 @@ A Next.js Progressive Web App that acts as a spoken travel companion. The travel
 | U8 | Mark places as visited or saved, and keep a trip log | Any |
 | U9 | Pause, resume, stop or repeat what the guide just said with one big button, without looking at the screen for long | Any |
 | U10 | Make the voice slower or faster, and switch narration language mid-trip | Any |
+| U11 | Sign up or log in quickly (Google, or email link) and get my packs and settings back on a new phone | Online |
+| U12 | Use everything free for 10 days, then pay ₹50 a month to keep using the guide | Online |
+| U13 | Keep using the guide offline during a trip even if my subscription renews or expires while I have no network | Offline |
 
 ### 1.2 Place categories (v1)
 
@@ -28,7 +31,7 @@ Historical monuments and forts, temples and religious sites, museums and science
 ### 1.3 Explicitly out of scope for v1
 
 - Turn-by-turn navigation (the user keeps using Google Maps or similar; Travel Buddy runs beside it)
-- User accounts and cloud sync
+- Cloud sync of trips and visited places (accounts exist for login and billing only; sync is a later phase)
 - User-generated content and reviews
 - Live traffic, weather, booking
 
@@ -39,6 +42,7 @@ Historical monuments and forts, temples and religious sites, museums and science
 ```
 ┌──────────────────────────── Phone (PWA) ─────────────────────────────┐
 │  Next.js App Router UI (React, Tailwind)                             │
+│  Entitlement gate (signed token cached in IndexedDB, checked offline) │
 │  ┌───────────────┐ ┌────────────────┐ ┌──────────────┐ ┌──────────┐  │
 │  │ Guide Engine  │ │ Spatial Index  │ │  Voice (TTS) │ │ Map View │  │
 │  │ mode detect   │ │ geohash in     │ │ Web Speech   │ │ MapLibre │  │
@@ -57,9 +61,12 @@ Historical monuments and forts, temples and religious sites, museums and science
 │  /api/packs/region   → build or serve a cached region pack            │
 │  /api/packs/corridor → route + buffer + places along the route        │
 │  /api/place/[id]     → full detail (long text, images, hours)         │
+│  /api/auth/*         → Auth.js: Google sign-in, email magic link      │
+│  /api/billing/*      → Razorpay subscription create + webhook         │
+│  /api/entitlement    → signed token: trial/active until <date>        │
 │  Pack builder pipeline: OSM Overpass → Wikidata → Wikipedia → score   │
 │                         → "famous for" summary → compact JSON         │
-│  Cache: Postgres (Drizzle) or SQLite for built packs + place records  │
+│  Postgres (Drizzle): users, subscriptions, entitlements, built packs  │
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -81,7 +88,10 @@ Key principle: **all intelligence that needs the network runs at download time o
 | Routing (prep only) | OSRM public demo or Valhalla; fallback: straight-line corridor | Only needed online to compute a trip corridor |
 | Voice | Web Speech API `speechSynthesis` | On-device voices work offline on iOS Safari and Android Chrome. No audio files to store |
 | Validation | Zod | Pack schema validation on both server and client |
-| Server DB | Postgres via Drizzle (or SQLite for local dev) | Cache built packs, avoid re-hitting rate-limited public APIs |
+| Server DB | Postgres via Drizzle (Neon free tier; SQLite for local dev) | Users, subscriptions, entitlements, cached packs |
+| Auth | Auth.js v5 (NextAuth) with Drizzle adapter: Google sign-in + email magic link | Free, runs inside Next.js, no third-party dashboard; phone OTP can be added later via an SMS provider |
+| Payments | Razorpay Subscriptions (plan: ₹50 / month) with webhooks | Indian provider: UPI AutoPay, cards, net banking; Stripe India is the fallback if a Razorpay account cannot be opened |
+| Entitlement | Short signed JWT (`jose`) issued by the server, cached on device | Lets the offline app verify "paid until <date>" without network |
 | Optional summariser | Claude API (`@anthropic-ai/sdk`, model `claude-opus-5-5`) | Turn raw Wikipedia and Wikidata into a one-line "famous for" and a 60-second spoken script, done once per place at build time |
 | Testing | Vitest (engine, scoring), Playwright (PWA install, offline mode) | Engine logic is pure functions, easy to unit test |
 | Hosting | Vercel (app + routes) or any Node host; Postgres on Neon or Supabase | Zero-config Next.js deploy |
@@ -259,9 +269,71 @@ Manifest: `display: standalone`, `orientation: any`, theme colour, maskable icon
 
 ---
 
+## 6A. Accounts, trial and billing
+
+### 6A.1 Rules
+
+| Rule | Value |
+|------|-------|
+| Sign-up required | Yes, before the first pack download. Browsing the landing page and the demo needs no account |
+| Trial | 10 days from the moment the account is created, full features, no card needed |
+| Price after trial | ₹50 per month, auto-renewing, cancel any time from the Account screen |
+| Grace period | 3 days after a failed renewal before the guide is locked, so a trip is never interrupted by a bank hiccup |
+| What locks | Starting a guide session, downloading new packs. Already-downloaded packs stay readable, and the Account screen always opens so the user can pay |
+| Refunds | Policy page required by Razorpay; default proposal: full refund within 7 days of first charge, none after |
+
+### 6A.2 Sign-up and login
+
+Auth.js v5 inside Next.js with the Drizzle adapter on Postgres. Two methods at launch: **Google** (one tap, most Indian Android users are signed in already) and **email magic link** (no password to forget). Phone-number OTP is the most familiar method in India but costs money per SMS, so it is a later addition once there are paying users. Sessions are JWT cookies so they survive offline.
+
+### 6A.3 Subscription lifecycle
+
+```
+ sign up ──▶ trial (10 days) ──▶ [day 8, 9, 10: reminder banner]
+                                       │
+                 ┌─────────────────────┴──────────────────────┐
+                 ▼                                            ▼
+      subscribe via Razorpay                            trial ends, no payment
+      (UPI AutoPay / card)                                     │
+                 │                                             ▼
+                 ▼                                   locked: guide + downloads off,
+      active ──monthly charge ok──▶ active           packs readable, pay to unlock
+                 │
+          charge fails
+                 ▼
+      past_due (3-day grace, guide still works)
+                 │
+        ┌────────┴────────┐
+        ▼                 ▼
+  retry succeeds      grace over
+  → active            → locked
+```
+
+Server tables: `users`, `subscriptions` (razorpay_subscription_id, status, current_period_end), `webhook_events` (idempotency). Razorpay webhooks consumed: `subscription.activated`, `subscription.charged`, `subscription.pending`, `subscription.halted`, `subscription.cancelled`. Every webhook is verified with the Razorpay signature and stored before processing so a replay cannot double-apply.
+
+### 6A.4 Offline entitlement
+
+The app must work on a highway with no signal, so the paywall cannot call the server on every guide start. Instead:
+
+1. Whenever the app is online and logged in, it fetches `/api/entitlement`, a JWT signed by the server containing `userId`, `status` (`trial` | `active` | `past_due` | `locked`) and `validUntil` (period end plus the 3-day grace).
+2. The token is stored in IndexedDB. Starting a guide offline checks the token's signature with the server's public key (bundled in the app) and that `now < validUntil`.
+3. The token is refreshed silently whenever network is available, and before any pack download.
+4. Device clock tampering is accepted as a known small leak; the token's `validUntil` is capped at 35 days so it cannot be stretched indefinitely.
+
+### 6A.5 Money and compliance
+
+- Razorpay fee is about 2% plus GST per transaction, so ₹50 nets roughly ₹47 to ₹48.
+- GST: digital services attract 18%. Whether ₹50 is inclusive (net ₹42.37) or ₹50 plus GST (₹59 charged) is a business decision, logged in `docs/PENDING.md`.
+- Razorpay activation needs KYC, a bank account for payouts, and public Terms, Privacy and Refund pages. These are logged in `docs/PENDING.md`; development proceeds in Razorpay **test mode** with test keys until then.
+
+---
+
 ## 7. Screens
 
-1. **Home** — Start guide (large), last trip, downloaded packs summary, storage meter.
+0. **Landing / Login** — One-paragraph pitch, "Try free for 10 days" button, Continue with Google, or email magic link. Shown only when logged out.
+1. **Home** — Start guide (large), last trip, downloaded packs summary, storage meter. Trial banner from day 8 ("3 days left, ₹50/month after").
+1a. **Account** — Email, plan status (trial ends on / active until / past due / locked), Subscribe or Manage button (Razorpay checkout), cancel, invoices, log out, delete account. Opens even when locked.
+1b. **Locked** — Shown instead of the guide when entitlement is over: what is locked, what still works, Pay ₹50 button.
 2. **Download** — Tabs: Region (map with state and district search) / Trip (origin and destination) / City walk. Shows estimated size and places count before confirming. Progress with pause and resume.
 3. **Guide (live)** — Fullscreen, dark, large type. Shows mode badge, current speed, next announcement card (name, distance, direction arrow, famous for). Bottom control bar with big buttons: Pause/Resume, Stop, Repeat, Tell me more, Mute, plus a speed stepper and a language quick-switch (see 5.5.1). Cluster picker slides up when needed.
 4. **Nearby** — List grouped by category with distance and direction, filters, "Play guide" per item. Opens automatically when stopped.
@@ -285,7 +357,14 @@ travel-buddy/
 │   ├── trips/page.tsx
 │   ├── settings/page.tsx
 │   ├── sw.ts                       # Serwist service worker
+│   ├── login/page.tsx
+│   ├── account/page.tsx
+│   ├── locked/page.tsx
 │   └── api/
+│       ├── auth/[...nextauth]/route.ts
+│       ├── billing/subscribe/route.ts      # creates Razorpay subscription, returns checkout params
+│       ├── billing/webhook/route.ts        # verifies signature, stores event, updates subscription
+│       ├── entitlement/route.ts            # signs the offline entitlement JWT
 │       ├── packs/region/route.ts
 │       ├── packs/corridor/route.ts
 │       └── place/[id]/route.ts
@@ -301,6 +380,8 @@ travel-buddy/
 │   │   ├── schema.ts               # Dexie tables: places, packs, trips, announcedLog, settings (language, voice, rate, verbosity, pauseBehaviour)
 │   │   └── queries.ts
 │   ├── voice/tts.ts
+│   ├── auth/                       # Auth.js config, session helpers
+│   ├── entitlement/                # token verify (public key), gate hook used by guide + download
 │   ├── download/                   # manifest fetch, chunked resume, tile caching
 │   └── map/                        # MapLibre setup, PMTiles protocol
 ├── server/
@@ -310,7 +391,8 @@ travel-buddy/
 │   ├── pipeline/score.ts
 │   ├── pipeline/famousFor.ts       # template + optional Claude polish
 │   ├── pipeline/buildPack.ts
-│   └── db/                         # Drizzle schema for cached packs and places
+│   ├── billing/razorpay.ts         # SDK wrapper, webhook signature check
+│   └── db/                         # Drizzle schema: users, subscriptions, webhook_events, packs, places
 ├── components/                     # UI
 ├── public/manifest.json, icons/
 └── tests/                          # Vitest (engine), Playwright (offline, install)
@@ -329,10 +411,11 @@ travel-buddy/
 | 4. Download + offline | 1 week | Download screen, chunked resume, IndexedDB import, image caching, storage meter, airplane-mode test | Full guide run with network disabled |
 | 5. Nearby + cluster picker + detail | 1 week | Stopped-mode list, cluster sheet, place detail with narration script | Tap-to-hear flow works for a city centre |
 | 6. Map | 4 to 5 days | MapLibre + PMTiles per pack, place markers, trip trace | Map renders offline for a downloaded region |
-| 7. LLM polish + languages | 1 week | Batch summarisation job, structured outputs, Hindi and one regional language, voice selection | "Famous for" reads naturally; narration in two languages |
-| 8. Polish + launch | 1 week | Trips history, settings, attribution screens, error states, analytics-free telemetry toggle, Playwright offline suite, deploy | Public URL, installable, documented |
+| 7. Accounts, trial, billing | 1.5 weeks | Auth.js with Google + magic link, users and subscriptions tables, Razorpay test-mode subscription + webhooks, entitlement JWT, offline gate on guide and downloads, Account and Locked screens, trial banners | Full cycle in test mode: sign up, trial countdown, subscribe, webhook flips status, offline guide start honours cached token, failed charge enters grace then locks |
+| 8. LLM polish + languages | 1 week | Batch summarisation job, structured outputs, Hindi and one regional language, voice selection | "Famous for" reads naturally; narration in two languages |
+| 9. Polish + launch | 1 week | Trips history, settings, attribution screens, error states, analytics-free telemetry toggle, Playwright offline suite, deploy | Public URL, installable, documented |
 
-Total: roughly 8 to 9 weeks for one developer. Phases 1 and 3 can run in parallel with two people.
+Total: roughly 10 weeks for one developer. Phases 1, 3 and 7 are independent and can run in parallel with more people. Phase 7 is placed late so the engine and packs are proven before money is involved, but the `settings` table and the entitlement gate hook are stubbed in Phase 0 so nothing has to be retrofitted.
 
 ---
 
@@ -347,6 +430,9 @@ Total: roughly 8 to 9 weeks for one developer. Phases 1 and 3 can run in paralle
 | Battery drain with high-accuracy GPS and screen on | User turns it off | Adaptive polling interval by speed; dim driving screen; show battery tip |
 | TTS voice quality varies by device and language | Poor experience in regional languages | Let the user pick from installed voices; offer pre-rendered audio for top 500 places per pack as a later option |
 | `speechSynthesis.pause()` is unreliable on iOS Safari | Pause button appears to do nothing or resume restarts the sentence | Track the last spoken word boundary and implement Pause as cancel + re-speak the remainder on Resume |
+| Razorpay account not activated in time (KYC, policy pages) | Cannot charge real money | Build and test everything in Razorpay test mode; launch with the trial only if needed; Stripe India as fallback |
+| Users expect to pay without an account, or distrust Google sign-in | Drop-off at sign-up | Keep landing page and demo open; magic link needs only an email; phone OTP added once revenue covers SMS cost |
+| Subscription renews while offline | User fears being locked mid-trip | 3-day grace inside the entitlement token; packs stay readable when locked |
 | Licensing | Legal | Attribution screen for OSM (ODbL), Wikipedia (CC BY-SA), Wikidata (CC0), Commons per-image licence stored with the URL |
 
 ---
@@ -358,6 +444,7 @@ Total: roughly 8 to 9 weeks for one developer. Phases 1 and 3 can run in paralle
 - **Web Speech API over stored audio.** Keeps packs small and works offline on both platforms.
 - **Template "famous for" first, LLM polish second.** The app is useful even if the LLM step is skipped or budget-limited.
 - **Geohash in IndexedDB instead of a spatial library.** Simple, fast enough for tens of thousands of places, no WASM dependency.
+- **Accounts and a paid subscription are in v1** (reversing the first draft). Sign-up before first download, 10-day free trial, ₹50/month via Razorpay, offline entitlement token with 3-day grace. Login and billing only; cloud sync of trips stays out of v1.
 
 ## 12. Open questions for you
 
@@ -365,3 +452,5 @@ Total: roughly 8 to 9 weeks for one developer. Phases 1 and 3 can run in paralle
 2. Languages for v1 narration: English plus Hindi, or also a regional language?
 3. Do you want the LLM polish step from day one, or ship the template version first and add it in phase 7?
 4. Hosting preference: Vercel plus Neon Postgres, or self-hosted?
+5. Is ₹50 inclusive of GST, or ₹50 plus 18% GST (₹59 charged)?
+6. Refund policy: accept the proposed "full refund within 7 days of first charge"?
