@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
-import { LocateFixed, Search } from "lucide-react";
+import { Bookmark, LocateFixed, Search } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { NearbyRow } from "@/components/place/nearby-row";
 import { Button } from "@/components/ui/button";
@@ -16,12 +16,14 @@ import { CATEGORIES, type Category } from "@/lib/domain/place";
 import { CATEGORY_LABELS, groupByCategory } from "@/lib/place/nearby";
 import { useNearbyPrefs, type ManualAnchor } from "@/lib/place/nearby-store";
 import { useLocation } from "@/lib/place/use-location";
+import { useMarkedIds } from "@/lib/place/use-marks";
 import { useNearby } from "@/lib/place/use-place";
 
 const RADII = [1_000, 2_000, 5_000, 10_000] as const;
 
 export default function NearbyPage() {
-  const { radiusM, query, category, manual, set } = useNearbyPrefs();
+  const { radiusM, query, category, savedOnly, manual, set } = useNearbyPrefs();
+  const savedIds = useMarkedIds("savedAt");
   const loc = useLocation(manual);
   const { settings } = useSettings();
   const setRadiusM = (radiusM: number) => set({ radiusM });
@@ -40,8 +42,13 @@ export default function NearbyPage() {
   }, [all]);
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return (all ?? []).filter((x) => (!category || x.place.category === category) && (!q || x.place.name.toLowerCase().includes(q) || x.place.localName?.toLowerCase().includes(q)));
-  }, [all, category, query]);
+    return (all ?? []).filter(
+      (x) =>
+        (!savedOnly || savedIds?.has(x.place.id)) &&
+        (!category || x.place.category === category) &&
+        (!q || x.place.name.toLowerCase().includes(q) || x.place.localName?.toLowerCase().includes(q)),
+    );
+  }, [all, category, query, savedOnly, savedIds]);
   const groups = useMemo(() => groupByCategory(shown), [shown]);
 
   const km = radiusM / 1000;
@@ -81,13 +88,18 @@ export default function NearbyPage() {
               <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
               <Input type="search" placeholder="Search by name" aria-label="Search by name" value={query} onChange={(e) => setQuery(e.target.value)} className="h-10 pl-8" />
             </div>
-            {counts.size > 1 ? (
+            {counts.size > 1 || (savedIds?.size ?? 0) > 0 ? (
               <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label="Filter by type">
-                <Toggle variant="outline" size="lg" pressed={category === null} onPressedChange={() => setCategory(null)}>
+                {(savedIds?.size ?? 0) > 0 ? (
+                  <Toggle variant="outline" size="lg" className="shrink-0" pressed={savedOnly} onPressedChange={(on) => set({ savedOnly: on })} aria-label="Saved only">
+                    <Bookmark aria-hidden /> Saved
+                  </Toggle>
+                ) : null}
+                <Toggle variant="outline" size="lg" className="shrink-0" pressed={category === null} onPressedChange={() => setCategory(null)}>
                   All ({all?.length ?? 0})
                 </Toggle>
                 {[...counts.entries()].map(([c, n]) => (
-                  <Toggle key={c} variant="outline" size="lg" pressed={category === c} onPressedChange={(on) => setCategory(on ? c : null)}>
+                  <Toggle key={c} variant="outline" size="lg" className="shrink-0" pressed={category === c} onPressedChange={(on) => setCategory(on ? c : null)}>
                     {CATEGORY_LABELS[c]} ({n})
                   </Toggle>
                 ))}

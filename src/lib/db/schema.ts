@@ -20,6 +20,15 @@ export type AnnouncedLogEntry = {
   kind: "announce" | "more" | "repeat" | "skipped";
 };
 
+// A place the user marked. Timestamps rather than booleans: IndexedDB cannot
+// index a boolean, and "when" is useful for sorting and later sync.
+export type Mark = {
+  placeId: string;
+  savedAt?: string;
+  visitedAt?: string;
+  updatedAt: string;
+};
+
 export type SettingRow = { key: string; value: unknown };
 export type KvRow = { key: string; value: unknown; updatedAt: string };
 
@@ -32,6 +41,7 @@ export class TravelBuddyDB extends Dexie {
   announcedLog!: EntityTable<AnnouncedLogEntry, "id">;
   settings!: EntityTable<SettingRow, "key">;
   kv!: EntityTable<KvRow, "key">; // singletons: entitlement token, last position, etc.
+  marks!: EntityTable<Mark, "placeId">;
 
   constructor(name = "travel-buddy") {
     super(name);
@@ -46,6 +56,11 @@ export class TravelBuddyDB extends Dexie {
       announcedLog: "++id, tripId, placeId, [tripId+placeId]",
       settings: "key",
       kv: "key",
+    });
+    // Topic 08: saved and visited places. Earlier tables are repeated by
+    // Dexie automatically; only the new one is listed.
+    this.version(2).stores({
+      marks: "placeId, savedAt, visitedAt",
     });
   }
 }

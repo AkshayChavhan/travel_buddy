@@ -12,6 +12,7 @@ type NearbyPrefs = {
   radiusM: number;
   category: Category | null;
   query: string;
+  savedOnly: boolean;
   manual: ManualAnchor | null;
   set: (p: Partial<Omit<NearbyPrefs, "set">>) => void;
 };
@@ -20,6 +21,7 @@ export const useNearbyPrefs = create<NearbyPrefs>((set) => ({
   radiusM: 2_000,
   category: null,
   query: "",
+  savedOnly: false,
   manual: null,
   set: (p) => set(p),
 }));

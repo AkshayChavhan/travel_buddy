@@ -12,6 +12,7 @@ import { distancePhrase } from "@/lib/engine/phrase";
 import { CATEGORY_LABELS, compassPoint } from "@/lib/place/nearby";
 import { narrationIn } from "@/lib/place/narration";
 import { useNearby, usePlace } from "@/lib/place/use-place";
+import { MarkButtons } from "./mark-buttons";
 import { PhotoStrip } from "./photo-strip";
 import { PlayButton } from "./play-button";
 
@@ -42,6 +43,7 @@ export function PlaceDetail({ id }: { id: string }) {
         <p className="text-xl leading-snug">{n.famousFor}</p>
         {n.teaser && n.teaser !== n.famousFor ? <p className="text-muted-foreground">{n.teaser}</p> : null}
         <PlayButton place={place} kind="full" size="large" />
+        <MarkButtons placeId={place.id} />
       </section>
 
       {facts.length > 0 ? (

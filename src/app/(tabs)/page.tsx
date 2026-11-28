@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/page-header";
 import { PackList } from "@/components/download/pack-list";
+import { SavedCard } from "@/components/place/saved-card";
 
 export default function Home() {
   return (
@@ -28,6 +29,7 @@ export default function Home() {
             </Button>
           </CardContent>
         </Card>
+        <SavedCard />
         <Card>
           <CardHeader>
             <CardTitle>Last trip</CardTitle>

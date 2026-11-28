@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { Info } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import type { Cluster } from "@/lib/engine/cluster";
@@ -17,14 +19,20 @@ export function ClusterSheet({ cluster, units, onChoose, onDismiss }: { cluster:
         </SheetHeader>
         <div className="flex flex-col gap-3 pb-[env(safe-area-inset-bottom)]">
           {cluster?.members.map((c) => (
-            <Button key={c.place.id} size="xl" variant="secondary" className="h-auto justify-start py-3 text-left" onClick={() => onChoose(c)}>
-              <span className="flex flex-col">
-                <span className="text-lg">{c.place.name}</span>
-                <span className="text-sm font-normal text-muted-foreground capitalize">
-                  {c.place.category} · {distancePhrase(c.distanceM, units)}
+            <div key={c.place.id} className="flex gap-2">
+              <Button size="xl" variant="secondary" className="h-auto flex-1 justify-start py-3 text-left" onClick={() => onChoose(c)}>
+                <span className="flex flex-col">
+                  <span className="text-lg">{c.place.name}</span>
+                  <span className="text-sm font-normal text-muted-foreground">
+                    <span className="capitalize">{c.place.category}</span> · {distancePhrase(c.distanceM, units)}
+                  </span>
                 </span>
-              </span>
-            </Button>
+              </Button>
+              {/* The guide keeps running while the detail page is open; Back returns here. */}
+              <Button render={<Link href={`/place/${encodeURIComponent(c.place.id)}`} />} size="icon-xl" variant="outline" className="h-auto" aria-label={`Details for ${c.place.name}`}>
+                <Info aria-hidden />
+              </Button>
+            </div>
           ))}
         </div>
       </SheetContent>

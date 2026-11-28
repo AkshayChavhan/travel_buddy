@@ -1,6 +1,8 @@
 "use client";
 
-import { Navigation } from "lucide-react";
+import Link from "next/link";
+import { Info, Navigation } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import type { Announcement } from "@/lib/store/guide-store";
 import type { Candidate } from "@/lib/engine/candidates";
 import { directionPhrase, distancePhrase } from "@/lib/engine/phrase";
@@ -22,6 +24,11 @@ export function AnnouncementCard({ current, last, next, units }: { current: Anno
           </p>
         ) : null}
         <p className="max-w-md text-balance text-lg text-white/70">{shown.text.replace(/^[^:]+: /, "")}</p>
+        {shown.placeId ? (
+          <Button render={<Link href={`/place/${encodeURIComponent(shown.placeId)}`} />} variant="ghost" size="lg" className="text-white/80">
+            <Info aria-hidden /> Details
+          </Button>
+        ) : null}
       </div>
     );
   }
