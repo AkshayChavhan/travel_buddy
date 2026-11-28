@@ -35,18 +35,25 @@ export type AnnouncerInput = {
   onPause: "hold" | "drop";
   language: string;
   units: Units;
+  /** Nothing further ahead (along the direction of travel) than this is announced yet; it only takes part in grouping. */
+  withinM?: number;
 };
+
+/** Distance along the direction of travel; plain distance when there is no heading. */
+const aheadM = (c: Candidate) =>
+  c.relDeg === null ? c.distanceM : Math.max(0, c.distanceM * Math.cos((c.relDeg * Math.PI) / 180));
 
 export const COOLDOWN_MS: Record<TravelMode, number> = { driving: 20_000, walking: 10_000, stopped: 0 };
 
 export function planAnnouncements(state: AnnouncerState, input: AnnouncerInput): { state: AnnouncerState; actions: AnnouncerAction[] } {
   const { now, mode, busy, paused, onPause, language, units } = input;
+  const withinM = input.withinM ?? Number.POSITIVE_INFINITY;
   let s: AnnouncerState = { ...state, announced: new Set(state.announced), held: new Map(state.held) };
   const actions: AnnouncerAction[] = [];
 
   // Stopped: open the Nearby list once per stop, speak nothing on its own.
   if (mode === "stopped") {
-    if (!s.stoppedHandled && !paused) {
+    if (!s.stoppedHandled && !paused && input.candidates.length > 0) {
       s.stoppedHandled = true;
       actions.push({ type: "nearby", candidates: input.candidates });
     }
@@ -71,24 +78,23 @@ export function planAnnouncements(state: AnnouncerState, input: AnnouncerInput):
   if (now - s.lastSpokenAt < COOLDOWN_MS[mode]) return { state: s, actions };
 
   const { groups, singles } = partition(pool);
+  const group = groups.sort((a, b) => a.distanceM - b.distanceM).find((g) => g.members.some((m) => aheadM(m) <= withinM));
+  const single = singles.find((c) => aheadM(c) <= withinM); // pool is pre-sorted by score, then distance
 
-  // A group within 1 km of its nearest member takes precedence: the user must
-  // choose before the places are behind them. Nearest group first.
-  const group = groups.filter((g) => g.distanceM <= 1_500).sort((a, b) => a.distanceM - b.distanceM)[0];
-  if (group) {
+  // A group is always offered as a cluster, never member by member (that
+  // would shrink it below three and lose the picker). It goes first when it
+  // is close (≤ 1.5 km), or when it is nearer than the best single; otherwise
+  // the single is passed first and the group waits for the next tick.
+  if (group && (!single || group.distanceM <= 1_500 || group.distanceM <= single.distanceM)) {
     for (const m of group.members) s.announced.add(m.place.id);
     s.lastSpokenAt = now;
     actions.push({ type: "cluster", cluster: group, text: clusterText(group.members) });
     return { state: s, actions };
   }
-
-  // Otherwise the single most important candidate (candidates are pre-sorted
-  // by score then distance; groups further away wait until they are near).
-  const next = singles[0] ?? groups.sort((a, b) => a.distanceM - b.distanceM)[0]?.members[0];
-  if (next) {
-    s.announced.add(next.place.id);
+  if (single) {
+    s.announced.add(single.place.id);
     s.lastSpokenAt = now;
-    actions.push({ type: "speak", candidate: next, text: announcementText(next, language, units) });
+    actions.push({ type: "speak", candidate: single, text: announcementText(single, language, units) });
   }
   return { state: s, actions };
 }

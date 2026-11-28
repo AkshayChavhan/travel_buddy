@@ -42,7 +42,7 @@ Two loops run in this project: how **work** moves (the task loop) and how **data
 
 ## 2. Runtime data flow (how data moves through the app)
 
-Not built yet. Planned flow from [../PLAN.md](../PLAN.md):
+Engine built (topic 04); the GPS, database and voice wiring arrive in topics 05–07. Flow from [../PLAN.md](../PLAN.md), with what exists marked ✔:
 
 ```
 Online, before the trip
@@ -51,11 +51,11 @@ Online, before the trip
                             ──▶ IndexedDB + Cache Storage
 
 Offline, during the trip
-  GPS fix ──▶ smooth ──▶ mode (stopped / walking / driving)
-          ──▶ geohash lookahead query on IndexedDB
-          ──▶ distance, bearing, relative angle
-          ──▶ announcer policy (score threshold, once per trip, cooldown, cluster)
-          ──▶ Web Speech utterance  or  cluster picker / nearby list
+  GPS fix ──▶ ✔ tracker (smooth, speed, heading) ──▶ ✔ mode (stopped / walking / driving)
+          ──▶ ✔ geohash cells for the lookahead (+1 km halo) ──▶ PlaceSource (IndexedDB, topic 05)
+          ──▶ ✔ candidates: distance, bearing, relative angle, corridor, score threshold
+          ──▶ ✔ announcer policy (once per trip, cooldown, cluster vs single, pause, Nearby on stop)
+          ──▶ Web Speech utterance  or  cluster picker / nearby list (topic 05)
 ```
 
 Update this section as each topic lands so it describes the real system, not the plan.

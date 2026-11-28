@@ -36,7 +36,8 @@ Cooldowns: 20 s driving, 10 s walking, none when stopped.
 
 - **Once per trip.** The `announced` set is the whole memory. A place seen again after a wrong turn is not repeated; the user has the Repeat button for that. The set is persisted to the `announcedLog` table by the caller (topic 05) so a reload mid-trip does not re-announce everything.
 - **At most one action per tick.** The policy never queues several things; the next tick decides again with fresh positions. This keeps it stateless about speech and makes tests one-line assertions.
-- **Clusters jump the queue only when near.** A group 5 km away loses to a single place 2 km away, because the single will be passed first. Once the group is within 1.5 km it wins, because the user must choose before it is behind them.
+- **Clusters are always offered as clusters, never member by member.** A group 5 km away lets a single place 2 km away go first, because the single will be passed first; once the group is within 1.5 km, or nearer than the best single, it wins. *(Corrected in 4.6: the first version spoke a far group's best member as a single when nothing else was around, which shrank the group below three and lost the picker.)*
+- **`withinM` gate (added in 4.6).** The engine feeds candidates from a halo beyond the lookahead so groups form early; the announcer speaks only places whose along-road distance is within the real lookahead.
 - **Pause behaviour is a setting.** `hold` remembers places that went by during the pause and offers them on resume (the most important first); `drop` forgets them. Both are plan options (PLAN 7, Settings).
 - **No timers inside.** The caller passes `now`; the tests use a synthetic clock and never wait.
 
