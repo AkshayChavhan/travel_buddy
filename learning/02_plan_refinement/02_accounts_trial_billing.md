@@ -35,3 +35,7 @@ Six rows were added to `docs/PENDING.md`: GST inclusive or not, Razorpay account
 - ₹50 is thin after fees. Razorpay takes about 2% plus GST, and if 18% GST is inside the ₹50 the net is about ₹42. That is why the GST question is the first pending row: it changes the Razorpay plan amount.
 - Razorpay will not activate live payments without public Terms, Privacy and Refund pages, so those are part of the billing phase rather than launch polish.
 - The entitlement token caps `validUntil` at 35 days. A user who sets their phone clock back can stretch a lapsed subscription by at most that, which is an acceptable leak for a ₹50 product and far simpler than online checks.
+
+## Resolved
+
+- **GST (pending row 1):** the user chose ₹50 inclusive. The customer pays exactly ₹50; ₹7.63 of it is GST, ₹42.37 is the price before tax, and Razorpay's fee comes out of that. The Razorpay plan is created for ₹50 and invoices show the split. Recorded in PLAN.md 6A.1 and 6A.5; open question removed.

@@ -277,7 +277,7 @@ Manifest: `display: standalone`, `orientation: any`, theme colour, maskable icon
 |------|-------|
 | Sign-up required | Yes, before the first pack download. Browsing the landing page and the demo needs no account |
 | Trial | 10 days from the moment the account is created, full features, no card needed |
-| Price after trial | ₹50 per month, auto-renewing, cancel any time from the Account screen |
+| Price after trial | ₹50 per month inclusive of GST, auto-renewing, cancel any time from the Account screen |
 | Grace period | 3 days after a failed renewal before the guide is locked, so a trip is never interrupted by a bank hiccup |
 | What locks | Starting a guide session, downloading new packs. Already-downloaded packs stay readable, and the Account screen always opens so the user can pay |
 | Refunds | Policy page required by Razorpay; default proposal: full refund within 7 days of first charge, none after |
@@ -323,7 +323,7 @@ The app must work on a highway with no signal, so the paywall cannot call the se
 ### 6A.5 Money and compliance
 
 - Razorpay fee is about 2% plus GST per transaction, so ₹50 nets roughly ₹47 to ₹48.
-- GST: digital services attract 18%. Whether ₹50 is inclusive (net ₹42.37) or ₹50 plus GST (₹59 charged) is a business decision, logged in `docs/PENDING.md`.
+- GST: digital services attract 18%. **Decided: ₹50 is inclusive of GST.** The customer is charged exactly ₹50; of that, ₹7.63 is GST and ₹42.37 is the pre-tax price, from which Razorpay's fee (about ₹1 to ₹1.20) is deducted. The Razorpay plan amount is ₹50 and invoices show the GST split.
 - Razorpay activation needs KYC, a bank account for payouts, and public Terms, Privacy and Refund pages. These are logged in `docs/PENDING.md`; development proceeds in Razorpay **test mode** with test keys until then.
 
 ---
@@ -452,5 +452,4 @@ Total: roughly 10 weeks for one developer. Phases 1, 3 and 7 are independent and
 2. Languages for v1 narration: English plus Hindi, or also a regional language?
 3. Do you want the LLM polish step from day one, or ship the template version first and add it in phase 7?
 4. Hosting preference: Vercel plus Neon Postgres, or self-hosted?
-5. Is ₹50 inclusive of GST, or ₹50 plus 18% GST (₹59 charged)?
-6. Refund policy: accept the proposed "full refund within 7 days of first charge"?
+5. Refund policy: accept the proposed "full refund within 7 days of first charge"?
