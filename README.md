@@ -30,3 +30,6 @@ Open http://localhost:3000.
 | `npm run build` | Production build |
 | `npm run start` | Serve the production build |
 | `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript check (run a build first on a fresh clone) |
+| `npm test` | Unit tests with Vitest |
+| `npm run icons` | Regenerate PWA icons from the SVG in `scripts/make-icons.mjs` |
