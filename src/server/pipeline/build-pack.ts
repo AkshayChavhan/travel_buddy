@@ -9,7 +9,7 @@ import type { Db } from "../db";
 import { failPack, findPackByRequestKey, finishPack, startPack, toManifest } from "../db/packs-repo";
 import { fetchOverpass, parseOverpass, type Bbox, type FetchLike, type RawOsmPlace } from "../sources/overpass";
 import { PLACE_CLASSES, fetchEntities, fetchLabels, fetchWikidataBox, type WdBoxItem } from "../sources/wikidata";
-import { fetchExtract, fetchMonthlyViews, fetchSummary, type WpSummary } from "../sources/wikipedia";
+import { fetchExtract, fetchPages, type WpSummary } from "../sources/wikipedia";
 import { buildPlaces, type MergeInput } from "./merge";
 import { corridorBbox, fetchRoute, simplifyRoute, withinCorridor, type LngLat } from "./corridor";
 
@@ -122,41 +122,52 @@ export async function collect(area: Bbox, languages: string[], deps: Pick<BuildD
   progress("labels", `${refIds.size} ids`);
   const labels = await fetchLabels([...refIds], ["en", ...languages.filter((l) => l !== "en")], { fetch: deps.fetch });
 
-  // Wikipedia per language, where a sitelink exists.
+  // Wikipedia per language, where a sitelink exists: lead paragraph, image,
+  // description and views for 20 titles per request (topic 11); the long
+  // article body per title, only for places notable enough to be announced.
   const summaries: Record<string, WpSummary> = {};
   const views: Record<string, number> = {};
   const extracts: Record<string, string> = {};
-  const jobs: Array<() => Promise<void>> = [];
+  const titlesByLang = new Map<string, Set<string>>();
+  const want = (lang: string, title: string) => titlesByLang.set(lang, (titlesByLang.get(lang) ?? new Set()).add(title));
   for (const e of entityList) {
     for (const lang of ["en", ...languages.filter((l) => l !== "en")]) {
       const title = e.sitelinks[`${lang}wiki`];
-      if (!title) continue;
-      jobs.push(async () => {
-        const s = await fetchSummary(lang, title, { fetch: deps.fetch });
-        if (s) summaries[`${lang}:${title}`] = s;
-        if (lang === "en") {
-          const v = await fetchMonthlyViews(lang, title, 3, { fetch: deps.fetch });
-          if (v !== null) views[`${lang}:${title}`] = v;
-        }
-        if (e.sitelinkCount >= EXTRACT_MIN_SITELINKS) {
-          const x = await fetchExtract(lang, title, 6_000, { fetch: deps.fetch });
-          if (x) extracts[`${lang}:${title}`] = x;
-        }
-      });
+      if (title) want(lang, title);
     }
   }
   // OSM elements with a wikipedia tag but no Wikidata entity still get a summary.
-  for (const o of osmUnique) {
-    if (o.wikipedia && !o.wikidata && o.wikipedia.lang === "en") {
-      const { lang, title } = o.wikipedia;
-      jobs.push(async () => {
-        const s = await fetchSummary(lang, title, { fetch: deps.fetch });
-        if (s) summaries[`${lang}:${title}`] = s;
+  for (const o of osmUnique) if (o.wikipedia && !o.wikidata && o.wikipedia.lang === "en") want("en", o.wikipedia.title);
+
+  let pageRequests = 0;
+  for (const [lang, set] of titlesByLang) {
+    const titles = [...set];
+    pageRequests += Math.ceil(titles.length / 20);
+    progress("wikipedia", `${lang}: ${titles.length} titles`);
+    try {
+      for (const [title, page] of await fetchPages(lang, titles, { fetch: deps.fetch })) {
+        summaries[`${lang}:${title}`] = page;
+        if (lang === "en" && page.monthlyViews !== null) views[`${lang}:${title}`] = page.monthlyViews;
+      }
+    } catch {
+      // A failed batch must not sink the pack; those places get template text from Wikidata alone.
+    }
+  }
+
+  const extractJobs: Array<() => Promise<void>> = [];
+  for (const e of entityList) {
+    if (e.sitelinkCount < EXTRACT_MIN_SITELINKS) continue;
+    for (const lang of ["en", ...languages.filter((l) => l !== "en")]) {
+      const title = e.sitelinks[`${lang}wiki`];
+      if (!title || !summaries[`${lang}:${title}`]) continue;
+      extractJobs.push(async () => {
+        const x = await fetchExtract(lang, title, 6_000, { fetch: deps.fetch });
+        if (x) extracts[`${lang}:${title}`] = x;
       });
     }
   }
-  progress("wikipedia", `${jobs.length} requests`);
-  await runLimited(jobs, CONCURRENCY);
+  progress("wikipedia", `${pageRequests} page requests + ${extractJobs.length} extracts`);
+  await runLimited(extractJobs, CONCURRENCY);
 
   const input: MergeInput = { packId: "pending", osm: osmUnique, wdItems: wdUnique, entities, labels, summaries, views, extracts };
   progress("merge");

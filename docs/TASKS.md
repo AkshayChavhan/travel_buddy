@@ -116,13 +116,16 @@ Branch `10_accounts_billing`. Goal: sign up before the first download, 10 free d
 
 ## 11_llm_polish_languages (PLAN Phase 8)
 
-Follow-up from 6.6: replace per-title Wikipedia REST calls with batched MediaWiki Action API queries (20 titles per request) so a corridor build fits in the 300 s API window.
+Branch `11_llm_polish_languages`. Goal: narration that reads like a guide wrote it, in English, Hindi and Marathi, produced once per place at build time and cheap; and the phone picking a voice per language. The three follow-ups parked here (Wikipedia pacing, mid-number teasers, website fallback) are sub-tasks 11.1 and 11.2.
 
-Follow-up from 8.2: template teasers can end mid-number ("It is just 10." for Karla Caves, from "10. 9 Kilometers" in the Wikipedia extract); the sentence splitter in `merge.ts` should not stop at a full stop followed by a digit, or the LLM pass should rewrite teasers.
-
-Follow-up from 8.3: `merge.ts` sets `practical.website` to the Wikipedia article URL when OSM has no `website` tag (64 of 69 in the real pack); it should stay empty instead, the article is already in `sources.wikipedia`.
-
-Headline: batch summarisation with structured outputs, Hindi and one regional language, voice selection. Split when started.
+| # | Sub-task | Status | Learning doc |
+|---|----------|--------|--------------|
+| 11.1 | Wikipedia through the MediaWiki Action API: intro extract, description, Wikidata id, images, coordinates and 60-day pageviews for 20 titles per request, with a recorded fixture; long extracts only for places that will be announced; measure the corridor build against the 26 minutes of 6.6 | Done | [01_wikipedia_batches.md](../learning/11_llm_polish_languages/01_wikipedia_batches.md) |
+| 11.2 | Template narration fixes: sentence splitter that does not stop at "10. 9", no Wikipedia URL as website, no repeated year; narration quality tests on the real pack | Done | [02_template_fixes.md](../learning/11_llm_polish_languages/02_template_fixes.md) |
+| 11.3 | Claude polish: structured output schema (famousFor, teaser, script in en, hi, mr), a stable system prompt, a `narrations` table so each place is polished once, direct mode with an injectable client and unit tests; a tiny live smoke test if credentials exist | Done | [03_claude_polish.md](../learning/11_llm_polish_languages/03_claude_polish.md) |
+| 11.4 | Batch job: `npm run pack:polish` submits a Message Batch for a pack, polls, stores narrations, rebuilds the pack's chunks with polished text in en/hi/mr and bumps its version; cost accounting; PENDING row for the key | Done | [04_batch_job.md](../learning/11_llm_polish_languages/04_batch_job.md) |
+| 11.5 | Phone: a voice per language (Settings), the guide's language switch picks that voice, "no Hindi text for this place, saying it in English" once per trip, Marathi in the language list | Done | [05_voice_per_language.md](../learning/11_llm_polish_languages/05_voice_per_language.md) |
+| 11.6 | Recheck: the live corridor timing, regenerate the pack fixture with the template fixes, Settings voice picker in the browser, an e2e check of the language switch, architecture and flow docs | Todo | [06_recheck.md](../learning/11_llm_polish_languages/06_recheck.md) |
 
 ## 12_polish_launch (PLAN Phase 9)
 

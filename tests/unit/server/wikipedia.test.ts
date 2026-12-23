@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { cutAtSentence, fetchExtract, fetchMonthlyViews, fetchSummary, parseSummary } from "@/server/sources/wikipedia";
+import { cutAtSentence, fetchExtract, fetchMonthlyViews, fetchPages, fetchSummary, parseActionPage, parseSummary } from "@/server/sources/wikipedia";
 
 const read = (f: string) => JSON.parse(readFileSync(new URL(`../../fixtures/wikipedia/${f}`, import.meta.url), "utf8"));
 const summary = read("summary-karla.json");
@@ -76,5 +76,49 @@ describe("fetchExtract / cutAtSentence", () => {
   it("cutAtSentence handles short text and Devanagari full stops", () => {
     expect(cutAtSentence("Short.", 100)).toBe("Short.");
     expect(cutAtSentence("पहला वाक्य। दूसरा वाक्य। तीसरा", 20)).toBe("पहला वाक्य।");
+  });
+});
+
+describe("fetchPages (Action API, 20 titles per request)", () => {
+  const batch = read("action-batch.json");
+  it("maps answered pages back to the titles asked, skips missing ones, and derives monthly views", async () => {
+    const urls: string[] = [];
+    const fetchFn = vi.fn(async (url: string) => { urls.push(url); return ok(batch); });
+    const titles = ["Karla Caves", "Bhaja Caves", "Lohagad", "Shaniwar Wada", "Aga Khan Palace", "No Such Article Xyz"];
+    const pages = await fetchPages("en", titles, { fetch: fetchFn });
+    expect(urls).toHaveLength(1);
+    const u = new URL(urls[0]);
+    expect(u.searchParams.get("titles")).toBe(titles.join("|"));
+    expect(u.searchParams.get("prop")).toContain("pageviews");
+    expect(u.searchParams.get("exintro")).toBe("1");
+    expect([...pages.keys()].sort()).toEqual(["Aga Khan Palace", "Bhaja Caves", "Karla Caves", "Lohagad", "Shaniwar Wada"]);
+    const karla = pages.get("Karla Caves")!;
+    expect(karla).toMatchObject({ wikibaseItem: "Q6372431", description: "Ancient Buddhist caves in India", lang: "en" });
+    expect(karla.extract.startsWith("The Karla Caves")).toBe(true);
+    expect(karla.thumbnail).toMatch(/^https:\/\/[^?]+$/);
+    expect(karla.coordinates?.lat).toBeCloseTo(18.7833, 3);
+    expect(karla.monthlyViews).toBeGreaterThan(1_000);
+    expect(karla.url).toBe("https://en.wikipedia.org/wiki/Karla_Caves");
+  });
+  it("follows redirects and normalisation, pages through continue, and chunks by 20", async () => {
+    const page1 = { continue: { excontinue: "1" }, query: { normalized: [{ from: "karla caves", to: "Karla caves" }], redirects: [{ from: "Karla caves", to: "Karla Caves" }], pages: [{ title: "Karla Caves", pageid: 1, description: "d", pageviews: { "2026-12-01": 10, "2026-12-02": null } }] } };
+    const page2 = { query: { pages: [{ title: "Karla Caves", pageid: 1, extract: "The caves." }] } };
+    let n = 0;
+    const fetchFn = vi.fn(async () => ok(n++ === 0 ? page1 : page2));
+    const pages = await fetchPages("en", ["karla caves"], { fetch: fetchFn });
+    expect(fetchFn).toHaveBeenCalledTimes(2);
+    expect(pages.get("karla caves")).toMatchObject({ title: "Karla Caves", extract: "The caves.", description: "d", monthlyViews: 300 });
+
+    const many = Array.from({ length: 45 }, (_, i) => `T${i}`);
+    const calls: string[] = [];
+    const f2 = vi.fn(async (url: string) => { calls.push(url); return ok({ query: { pages: [] } }); });
+    await fetchPages("en", many, { fetch: f2 });
+    expect(calls).toHaveLength(3);
+    expect(new URL(calls[0]).searchParams.get("titles")!.split("|")).toHaveLength(20);
+    expect(new URL(calls[2]).searchParams.get("titles")!.split("|")).toHaveLength(5);
+  });
+  it("drops disambiguation pages", () => {
+    expect(parseActionPage("en", { title: "X", extract: "X may refer to", pageprops: { disambiguation: "" } })).toBeNull();
+    expect(parseActionPage("en", { title: "X", missing: true })).toBeNull();
   });
 });
