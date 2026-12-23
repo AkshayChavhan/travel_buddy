@@ -15,6 +15,7 @@ export type Announcement = {
   text: string; // exactly what is spoken
   kind: "announce" | "more" | "repeat" | "cluster";
   candidate?: Candidate;
+  lang?: string; // the language the text is actually in (English when the pack lacks the chosen one)
   at: number;
 };
 

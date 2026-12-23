@@ -5,7 +5,8 @@ import type { AnnouncerAction } from "@/lib/engine/announcer";
 import type { Candidate } from "@/lib/engine/candidates";
 import { GuideEngine } from "@/lib/engine/guide-engine";
 import { distanceM } from "@/lib/engine/geo";
-import { narrationFor } from "@/lib/engine/phrase";
+import { fallbackNotice, pickNarration } from "@/lib/i18n/languages";
+import { voiceFor } from "@/lib/domain/settings";
 import type { RawFix } from "@/lib/engine/tracker";
 import { languageByCode } from "@/lib/i18n/languages";
 import { useGuideStore, type Announcement } from "@/lib/store/guide-store";
@@ -36,6 +37,7 @@ export class GuideSession {
   private announcedCount = 0;
   private queue: Announcement[] = [];
   private speakingPromise: Promise<void> | null = null;
+  private saidFallbackNotice = false; // "no Hindi for this place, here it is in English": once per trip
 
   constructor(private readonly deps: SessionDeps) {}
 
@@ -46,6 +48,7 @@ export class GuideSession {
   async start() {
     const { db, speaker } = this.deps;
     this.store.setSession("starting");
+    this.saidFallbackNotice = false;
     this.settings = await getSettings(db);
     // iOS: the first utterance must begin inside the user's tap on Start.
     speaker?.warmUp();
@@ -104,17 +107,17 @@ export class GuideSession {
     const last = this.store.last ?? this.store.current;
     const c = last?.candidate;
     if (!c) return;
-    const n = narrationFor(c, this.settings.language);
+    const { narration: n, lang } = pickNarration(c.place, this.settings.language);
     const text = [n.teaser, this.settings.verbosity === "detailed" ? n.script : ""].filter(Boolean).join(" ") || n.famousFor;
-    this.say({ placeId: c.place.id, title: c.place.name, text, kind: "more", candidate: c, at: Date.now() }, true);
+    this.say({ placeId: c.place.id, title: c.place.name, text: this.withFallbackNotice(text, lang), kind: "more", candidate: c, lang, at: Date.now() }, true);
     void this.log(c.place.id, "more");
   }
 
   /** The user picked one place from a cluster: speak its line now. */
   choose(c: Candidate) {
     this.store.showCluster(null);
-    const n = narrationFor(c, this.settings.language);
-    this.say({ placeId: c.place.id, title: c.place.name, text: `${c.place.name}. ${n.famousFor}`, kind: "announce", candidate: c, at: Date.now() }, true);
+    const { narration: n, lang } = pickNarration(c.place, this.settings.language);
+    this.say({ placeId: c.place.id, title: c.place.name, text: this.withFallbackNotice(`${c.place.name}. ${n.famousFor}`, lang), kind: "announce", candidate: c, lang, at: Date.now() }, true);
   }
 
   async refreshSettings() {
@@ -147,21 +150,31 @@ export class GuideSession {
 
   private handle(action: AnnouncerAction) {
     switch (action.type) {
-      case "speak":
+      case "speak": {
         this.announcedCount++;
         void this.log(action.candidate.place.id, "announce");
-        this.say({ placeId: action.candidate.place.id, title: action.candidate.place.name, text: action.text, kind: "announce", candidate: action.candidate, at: Date.now() });
+        const { lang } = pickNarration(action.candidate.place, this.settings.language);
+        this.say({ placeId: action.candidate.place.id, title: action.candidate.place.name, text: this.withFallbackNotice(action.text, lang), kind: "announce", candidate: action.candidate, lang, at: Date.now() });
         break;
+      }
       case "cluster":
         this.announcedCount += action.cluster.members.length;
         for (const m of action.cluster.members) void this.log(m.place.id, "announce");
         this.store.showCluster(action.cluster);
-        this.say({ placeId: null, title: `${action.cluster.members.length} places ahead`, text: action.text, kind: "cluster", at: Date.now() });
+        // The cluster sentence is template English whatever the setting.
+        this.say({ placeId: null, title: `${action.cluster.members.length} places ahead`, text: action.text, kind: "cluster", lang: "en", at: Date.now() });
         break;
       case "nearby":
         this.store.showNearby(action.candidates);
         break;
     }
+  }
+
+  /** Prefix the one-time notice when the text is English because the pack has no text in the chosen language. */
+  private withFallbackNotice(text: string, lang: string): string {
+    if (lang === this.settings.language || this.saidFallbackNotice) return text;
+    this.saidFallbackNotice = true;
+    return `${fallbackNotice(this.settings.language)} ${text}`;
   }
 
   private say(a: Announcement, interrupt = false) {
@@ -180,11 +193,13 @@ export class GuideSession {
     const next = this.queue.shift();
     if (!next) return;
     this.store.beginSpeaking(next);
-    const lang = languageByCode(this.settings.language).speechLang;
+    // Voice and language tag follow the text's language, not the setting.
+    const langCode = next.lang ?? this.settings.language;
+    const lang = languageByCode(langCode).speechLang;
     const speaker = this.deps.speaker;
     this.speakingPromise =
       speaker && !this.settings.muted
-        ? speaker.speak(next.text, { lang, voiceURI: this.settings.voiceURI, rate: this.settings.rate })
+        ? speaker.speak(next.text, { lang, voiceURI: voiceFor(this.settings, langCode), rate: this.settings.rate })
         : new Promise((r) => setTimeout(r, Math.min(4_000, 50 * next.text.length))); // text-only: pretend to read
     await this.speakingPromise;
     this.speakingPromise = null;

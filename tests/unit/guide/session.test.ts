@@ -8,7 +8,7 @@ import { manualGeoSource } from "@/lib/guide/geo-source";
 import { useGuideStore } from "@/lib/store/guide-store";
 import { Speaker } from "@/lib/voice/tts";
 import { samplePlaces } from "@/lib/demo/sample-pack";
-import { FakeSynth, FakeUtterance } from "../voice/fake-synth";
+import { FakeSynth, FakeUtterance, voice } from "../voice/fake-synth";
 
 const route = parseGpx(readFileSync(new URL("../../fixtures/pune-lonavala.gpx", import.meta.url), "utf8"));
 const Utter = FakeUtterance as unknown as new (text: string) => SpeechSynthesisUtterance;
@@ -86,6 +86,24 @@ describe("GuideSession", () => {
     expect(trip.path.length).toBeGreaterThan(50);
     expect(wakeReleased).toBe(1);
     expect(useGuideStore.getState().session).toBe("idle");
+  });
+
+  it("in Hindi with an English-only pack: English voice, and the fallback notice exactly once per trip", async () => {
+    await db.settings.put({ key: "language", value: "hi" });
+    await db.settings.put({ key: "voiceByLang", value: { hi: "hi-voice", en: "en-voice" } });
+    synth.voices = [voice("hi-voice", "Lekha", "hi-IN"), voice("en-voice", "Rishi", "en-IN")];
+    await session.start();
+    await drive(routeToFixes(route, { speedKmh: 80, hz: 1 }).filter((_, i) => i % 2 === 0));
+    const places = synth.spoken.filter((u) => u.text && !u.text.startsWith("Several places"));
+    expect(places.length).toBeGreaterThanOrEqual(2);
+    const notices = places.filter((u) => u.text.startsWith("This place has no Hindi narration yet"));
+    expect(notices).toHaveLength(1);
+    expect(places[0]).toBe(notices[0]);
+    // The text is English, so the English tag and the English voice are used, not Hindi's.
+    for (const u of places) {
+      expect(u.lang).toBe("en-IN");
+      expect(u.voice?.voiceURI).toBe("en-voice");
+    }
   });
 
   it("cluster shows a picker; choosing speaks that place", async () => {

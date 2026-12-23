@@ -128,10 +128,31 @@ export function score(c: Candidate, category: Category, entity: WdEntity | undef
 
 // ---- text (template step; the LLM polish in topic 11 may overwrite these) ----
 
-const firstSentences = (text: string, n: number) => {
-  const parts = text.replace(/\s+/g, " ").match(/[^.!?।]+[.!?।]+/g) ?? [text];
-  return parts.slice(0, n).join(" ").trim();
-};
+// Sentence ends: a full stop, ?, ! or । followed by a space and a capital,
+// a quote or a digit-free start. A stop followed by a digit ("10. 9 km", a
+// Wikipedia artefact), by a lowercase letter ("approx. 10 km") or after a
+// common abbreviation is not a sentence end (topic 11, "It is just 10.").
+const ABBREVIATIONS = /\b(St|Dr|Mt|Mrs|Mr|Ms|No|approx|Rs|vs|etc|Jr|Sr|Lt|Gen|Col|Capt|Prof|Sq|Ft)$/i;
+export function splitSentences(text: string): string[] {
+  const flat = text.replace(/\s+/g, " ").trim();
+  const out: string[] = [];
+  let start = 0;
+  for (let i = 0; i < flat.length; i++) {
+    const ch = flat[i];
+    if (ch !== "." && ch !== "!" && ch !== "?" && ch !== "।") continue;
+    const next = flat[i + 1];
+    const after = flat[i + 2];
+    if (next === undefined) break; // end of text closes the last sentence below
+    if (next !== " ") continue; // "3.5", "U.S.A", "e.g."
+    if (ch === "." && after !== undefined && /[0-9a-z]/.test(after)) continue; // "10. 9 km", "approx. 10"
+    if (ch === "." && ABBREVIATIONS.test(flat.slice(start, i))) continue;
+    out.push(flat.slice(start, i + 1).trim());
+    start = i + 1;
+  }
+  if (start < flat.length) out.push(flat.slice(start).trim());
+  return out.filter(Boolean);
+}
+const firstSentences = (text: string, n: number) => splitSentences(text).slice(0, n).join(" ").trim();
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export function templateNarration(c: Candidate, category: Category, entity: WdEntity | undefined, labels: MergeInput["labels"], summary?: WpSummary, extract?: string, lang = "en") {
@@ -142,12 +163,14 @@ export function templateNarration(c: Candidate, category: Category, entity: WdEn
   // village or town of the same name ("Rajmachi: village in Maharashtra").
   const settlement = /\b(village|town|city|census town|municipality|taluka|suburb)\b/i;
   const lead = summary?.description && !settlement.test(summary.description) ? cap(summary.description) : cap(classLabel);
-  const year = entity?.inception ? formatInception(entity.inception) : undefined;
+  const year = entity?.inception ? formatInception(entity.inception) : "";
   let famousFor: string;
   if (lang === "en") {
     const bits = [lead];
-    // Skip "from 1892" when the description already says "built 1892".
-    if (year && !lead.includes(year.replace(/ BCE$/, ""))) bits.push(`from ${year}`);
+    // Skip "from 1892" when the description already says "built 1892": compare
+    // the four-digit year, whatever form the inception came in.
+    const y4 = year.match(/\d{3,4}/)?.[0];
+    if (year && !(y4 && lead.includes(y4))) bits.push(`from ${year}`);
     if (heritage.length) bits.push(`a ${heritage[0]}`);
     famousFor = bits.length > 1 ? `${bits[0]}, ${bits.slice(1).join(", ")}.` : `${bits[0]}.`;
   } else {
@@ -160,7 +183,14 @@ export function templateNarration(c: Candidate, category: Category, entity: WdEn
   return { famousFor: famousFor.slice(0, 200), teaser, script };
 }
 
-const formatInception = (s: string) => (/^-?\d+$/.test(s) && Number(s) < 0 ? `${Math.abs(Number(s))} BCE` : s.replace(/^\d{4}-\d\d-\d\d$/, (d) => d.slice(0, 4)));
+// Wikidata inceptions arrive as "+1892-01-01T00:00:00Z", "1892-01-01",
+// "1892" or "-200" (BCE). Keep the year only.
+const formatInception = (s: string) => {
+  const m = s.match(/^([+-]?)(\d{1,4})/);
+  if (!m) return s;
+  const y = Number(m[2]);
+  return m[1] === "-" ? `${y} BCE` : String(y);
+};
 
 /** Commons file name → a sized thumbnail URL via Special:FilePath. */
 export const commonsThumb = (file: string, width = 640) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file.replace(/ /g, "_"))}?width=${width}`;
@@ -215,7 +245,8 @@ export function buildPlaces(input: MergeInput): Place[] {
       practical: {
         hours: c.osm?.tags.opening_hours,
         fee: c.osm?.tags.fee === "yes" ? (c.osm.tags.charge ?? "Entry fee") : c.osm?.tags.fee === "no" ? "Free" : undefined,
-        website: c.osm?.tags.website ?? summary?.url,
+        // Only a real website: the Wikipedia article already sits in `sources`.
+        website: c.osm?.tags.website,
       },
       images,
       score: sc,

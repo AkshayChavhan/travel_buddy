@@ -115,3 +115,40 @@ export const webhookEvents = pgTable("webhook_events", {
   receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
   applied: boolean("applied").notNull().default(false),
 });
+
+// ---- LLM narrations (topic 11) ------------------------------------------------
+// The polished lines per place and language. inputHash is the hash of the text
+// the model saw, so a changed article (or model) is polished again.
+export const narrations = pgTable(
+  "narrations",
+  {
+    placeId: text("place_id").notNull(),
+    lang: text("lang").notNull(),
+    famousFor: text("famous_for").notNull(),
+    teaser: text("teaser").notNull(),
+    script: text("script").notNull(),
+    model: text("model").notNull(),
+    inputHash: text("input_hash").notNull(),
+    confidence: text("confidence").notNull(),
+    notes: text("notes").notNull().default(""),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.placeId, t.lang] })],
+);
+export type NarrationRow = typeof narrations.$inferSelect;
+
+// A submitted Message Batch for one pack: which custom id is which place, so
+// the results can be applied later, from any machine with the database.
+export const polishJobs = pgTable("polish_jobs", {
+  id: text("id").primaryKey(), // the Anthropic batch id
+  packId: text("pack_id").notNull(),
+  model: text("model").notNull(),
+  status: text("status").notNull(), // submitted | applied | failed
+  requests: jsonb("requests").$type<Array<{ customId: string; placeId: string; inputHash: string }>>().notNull(),
+  succeeded: integer("succeeded").notNull().default(0),
+  failed: integer("failed").notNull().default(0),
+  costUsd: text("cost_usd").notNull().default("0"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  appliedAt: timestamp("applied_at", { withTimezone: true }),
+});
+export type PolishJobRow = typeof polishJobs.$inferSelect;
