@@ -125,7 +125,7 @@ Branch `11_llm_polish_languages`. Goal: narration that reads like a guide wrote 
 | 11.3 | Claude polish: structured output schema (famousFor, teaser, script in en, hi, mr), a stable system prompt, a `narrations` table so each place is polished once, direct mode with an injectable client and unit tests; a tiny live smoke test if credentials exist | Done | [03_claude_polish.md](../learning/11_llm_polish_languages/03_claude_polish.md) |
 | 11.4 | Batch job: `npm run pack:polish` submits a Message Batch for a pack, polls, stores narrations, rebuilds the pack's chunks with polished text in en/hi/mr and bumps its version; cost accounting; PENDING row for the key | Done | [04_batch_job.md](../learning/11_llm_polish_languages/04_batch_job.md) |
 | 11.5 | Phone: a voice per language (Settings), the guide's language switch picks that voice, "no Hindi text for this place, saying it in English" once per trip, Marathi in the language list | Done | [05_voice_per_language.md](../learning/11_llm_polish_languages/05_voice_per_language.md) |
-| 11.6 | Recheck: the live corridor timing, regenerate the pack fixture with the template fixes, Settings voice picker in the browser, an e2e check of the language switch, architecture and flow docs | Todo | [06_recheck.md](../learning/11_llm_polish_languages/06_recheck.md) |
+| 11.6 | Recheck: the corridor build now takes 795 s (was 1 672), with the 95 per-title extracts as the remaining bottleneck (cut them to the top places to get under 300 s); regenerate the pack fixture with the template fixes, Settings voice picker in the browser, an e2e check of the language switch, architecture and flow docs | Todo | [06_recheck.md](../learning/11_llm_polish_languages/06_recheck.md) |
 
 ## 12_polish_launch (PLAN Phase 9)
 
