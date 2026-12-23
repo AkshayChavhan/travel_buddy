@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { buildPlaces, categoryFor, matchCandidates, namesMatch, score, templateNarration, type MergeInput } from "@/server/pipeline/merge";
+import { buildPlaces, categoryFor, matchCandidates, namesMatch, score, splitSentences, templateNarration, type MergeInput } from "@/server/pipeline/merge";
 import { parseOverpass, type OverpassResponse } from "@/server/sources/overpass";
 import { parseBoxResponse, parseEntities, type EntitiesResponse, type SparqlResponse } from "@/server/sources/wikidata";
 import { parseSummary } from "@/server/sources/wikipedia";
@@ -82,6 +82,18 @@ describe("templateNarration", () => {
     const hi = templateNarration(c, "cave", entities.Q6372431, labels, { ...karlaSummary, description: "भारत में गुफा परिसर" }, undefined, "hi").famousFor;
     expect(hi).toBe("भारत में गुफा परिसर, राष्ट्रीय महत्व का स्मारक।");
   });
+  it("does not repeat the year when the inception is a full Wikidata timestamp", () => {
+    const c = matchCandidates(osm, wdItems).find((x) => x.qid === "Q6372431")!;
+    const e = { ...entities.Q6372431, inception: "+1892-01-01T00:00:00Z" };
+    const s = { ...karlaSummary, description: "Building in Pune, India, built 1892" };
+    expect(templateNarration(c, "palace", e, labels, s).famousFor).toBe("Building in Pune, India, built 1892, a Monument of National Importance.");
+    expect(templateNarration(c, "palace", { ...e, inception: "-0200-01-01T00:00:00Z" }, labels, { ...karlaSummary, description: "Rock-cut caves" }).famousFor).toContain("from 200 BCE");
+  });
+  it("never ends a teaser mid-number or after an abbreviation", () => {
+    const c = matchCandidates(osm, wdItems).find((x) => x.qid === "Q6372431")!;
+    const s = { ...karlaSummary, extract: "The Karla Caves are a complex of caves at Karli near Lonavala. It is just 10. 9 Kilometers away from Lonavala. Other caves are nearby." };
+    expect(templateNarration(c, "cave", entities.Q6372431, labels, s).teaser).toBe("The Karla Caves are a complex of caves at Karli near Lonavala. It is just 10. 9 Kilometers away from Lonavala.");
+  });
   it("falls back to the class label without Wikipedia", () => {
     const c = matchCandidates(osm, wdItems).find((x) => x.qid === "Q38752")!;
     expect(templateNarration(c, "waterfall", undefined, labels).famousFor).toBe("Waterfall.");
@@ -105,5 +117,19 @@ describe("buildPlaces", () => {
     expect(tiger.id).toBe("osm:node7251607939");
     expect(tiger.category).toBe("viewpoint");
     expect(tiger.en.famousFor).toBe("Viewpoint.");
+  });
+});
+
+describe("splitSentences", () => {
+  it("keeps decimals, stray-space decimals, abbreviations and initials inside a sentence", () => {
+    expect(splitSentences("It is 3.5 km away. The fort is on Mt. Lohagad near St. Mary's church. Built approx. 1700 by Dr. Rao. Done")).toEqual([
+      "It is 3.5 km away.",
+      "The fort is on Mt. Lohagad near St. Mary's church.",
+      "Built approx. 1700 by Dr. Rao.",
+      "Done",
+    ]);
+    expect(splitSentences("It is just 10. 9 Kilometers away. Next one.")).toEqual(["It is just 10. 9 Kilometers away.", "Next one."]);
+    expect(splitSentences("यह एक किला है। यह पुराना है।")).toEqual(["यह एक किला है।", "यह पुराना है।"]);
+    expect(splitSentences("Really? Yes! Fine.")).toEqual(["Really?", "Yes!", "Fine."]);
   });
 });
