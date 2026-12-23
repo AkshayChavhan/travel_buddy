@@ -2,7 +2,7 @@
 // `settings` table so a single change does not rewrite everything.
 export type Settings = {
   language: string; // narration language, BCP 47, e.g. "en", "hi"
-  voiceURI: string | null; // chosen speechSynthesis voice, null = system default
+  voiceByLang: Record<string, string | null>; // chosen speechSynthesis voice per language code; missing = system default
   rate: number; // speech speed 0.7..1.5
   verbosity: "brief" | "detailed";
   onPause: "hold" | "drop"; // what happens to queued announcements while paused
@@ -14,7 +14,7 @@ export type Settings = {
 
 export const DEFAULT_SETTINGS: Settings = {
   language: "en",
-  voiceURI: null,
+  voiceByLang: {},
   rate: 1.0,
   verbosity: "brief",
   onPause: "hold",
@@ -23,3 +23,6 @@ export const DEFAULT_SETTINGS: Settings = {
   lookaheadKm: 5,
   muted: false,
 };
+
+/** The voice chosen for a language, or null for the system default. */
+export const voiceFor = (settings: Settings, lang: string): string | null => settings.voiceByLang[lang] ?? null;

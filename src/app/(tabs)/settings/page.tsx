@@ -13,6 +13,7 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { updateSetting, useSettings } from "@/lib/db/hooks";
 import { CATEGORIES } from "@/lib/domain/place";
+import { voiceFor } from "@/lib/domain/settings";
 import { LANGUAGES, languageByCode } from "@/lib/i18n/languages";
 import { getSpeaker, useVoices } from "@/lib/voice/speaker";
 
@@ -27,7 +28,7 @@ export default function SettingsPage() {
   const voiceItems = { __default: "System default", ...Object.fromEntries(voices.map((v) => [v.voiceURI, v.name])) };
 
   const testVoice = () => {
-    getSpeaker()?.speak(SAMPLE, { lang: lang.speechLang, voiceURI: settings.voiceURI, rate: settings.rate });
+    getSpeaker()?.speak(SAMPLE, { lang: lang.speechLang, voiceURI: voiceFor(settings, settings.language), rate: settings.rate });
   };
 
   return (
@@ -49,8 +50,8 @@ export default function SettingsPage() {
             </SelectContent>
           </Select>
         </Row>
-        <Row label="Voice" htmlFor="voice" hint={voices.length === 0 ? "No installed voice for this language; the system default will be used." : undefined}>
-          <Select items={voiceItems} value={settings.voiceURI ?? "__default"} onValueChange={(v) => updateSetting("voiceURI", v === "__default" || !v ? null : v)}>
+        <Row label={`Voice for ${lang.label}`} htmlFor="voice" hint={voices.length === 0 ? "No installed voice for this language; the system default will be used." : "Each language keeps its own voice."}>
+          <Select items={voiceItems} value={settings.voiceByLang[settings.language] ?? "__default"} onValueChange={(v) => updateSetting("voiceByLang", { ...settings.voiceByLang, [settings.language]: v === "__default" || !v ? null : v })}>
             <SelectTrigger id="voice" className="w-44">
               <SelectValue />
             </SelectTrigger>
