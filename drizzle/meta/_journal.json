@@ -29,6 +29,20 @@
       "when": 1795884417289,
       "tag": "0003_webhook_events",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798044776391,
+      "tag": "0004_narrations",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798044983548,
+      "tag": "0005_polish_jobs",
+      "breakpoints": true
     }
   ]
 }
